@@ -16,259 +16,390 @@ body { margin: 0; min-height: 100vh; }
 [hidden] { display: none !important; }
 </style>
 <title>Мамины языки</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
-/* Layout: app shell — top bar with language switch, one screen of content, fixed bottom tab bar */
+/* Layout: open pages without card boxes; a lesson grows like a tree, steps are leaves on one trunk */
 :root {
-  --bg: #f6f7f9; --surface: #ffffff; --fg: #1c2230; --muted: #5d6676; --line: #dde1e8;
-  --tr: #c8102e; --tr-soft: #fbe7ea; --es: #a86a00; --es-soft: #fdf1d6;
-  --ok: #1f7a46; --ok-soft: #e2f4e9;
-  --accent: var(--tr); --accent-soft: var(--tr-soft); --on-accent: #ffffff;
-  --font-display: "Rubik", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --bg: #eef6e8; --fg: #1f3d1c; --muted: #55714f; --line: #c6dcbc;
+  --leaf: #3f7d33; --leaf-soft: #d8ebce; --trunk: #7a5230; --fruit: #b14e14; --on-leaf: #ffffff; --bad: #a8261c;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12151c; --surface: #1b2029; --fg: #eef1f6; --muted: #a3acbb; --line: #2e3542;
-    --tr: #ff6b7d; --tr-soft: #3a1d23; --es: #f2bf4a; --es-soft: #3a2f16;
-    --ok: #5fd08f; --ok-soft: #173525; --on-accent: #12151c; color-scheme: dark;
-  }
+  :root:not([data-theme="light"]) { --bg: #132015; --fg: #e6f2e0; --muted: #a2bd9a; --line: #2f4730; --leaf: #8fce7b; --leaf-soft: #243d25; --trunk: #c9996d; --fruit: #ffab70; --on-leaf: #132015; --bad: #ff9a8f; color-scheme: dark; }
 }
-:root[data-theme="dark"] {
-  --bg: #12151c; --surface: #1b2029; --fg: #eef1f6; --muted: #a3acbb; --line: #2e3542;
-  --tr: #ff6b7d; --tr-soft: #3a1d23; --es: #f2bf4a; --es-soft: #3a2f16;
-  --ok: #5fd08f; --ok-soft: #173525; --on-accent: #12151c; color-scheme: dark;
-}
+:root[data-theme="dark"] { --bg: #132015; --fg: #e6f2e0; --muted: #a2bd9a; --line: #2f4730; --leaf: #8fce7b; --leaf-soft: #243d25; --trunk: #c9996d; --fruit: #ffab70; --on-leaf: #132015; --bad: #ff9a8f; color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 18px; line-height: 1.5; }
-body.es { --accent: var(--es); --accent-soft: var(--es-soft); }
-h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.2; text-wrap: balance; }
-p { margin: 0; }
-.inner { max-width: 34rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; border-bottom: 1px solid var(--line); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-header .inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
-@media (max-width: 520px) { .seg { width: 100%; } .seg button { flex: 1; padding-block: 0.5rem; font-size: 1rem; } }
-.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
-.seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-.seg button { font: inherit; font-size: 0.9rem; font-weight: 600; border: none; background: none; color: var(--muted); padding: 0.35rem 0.85rem; border-radius: 999px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-main .inner { padding-block: 1.25rem 7rem; display: flex; flex-direction: column; gap: 1rem; }
-.proto { font-size: 0.85rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 0.5rem 0.75rem; }
-.hello { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.card.hl { background: var(--accent-soft); border-color: transparent; }
-.label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-.row { display: flex; gap: 0.75rem; }
-.row > * { flex: 1; min-width: 0; }
-.stat b { font-family: var(--font-display); font-size: 1.8rem; display: block; font-variant-numeric: tabular-nums; color: var(--accent); line-height: 1.1; }
-.stat span { font-size: 0.9rem; color: var(--muted); }
-.meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--accent); }
-.btn { font: inherit; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; padding: 0.85rem 1.1rem; background: var(--accent); color: var(--on-accent); width: 100%; text-align: center; text-decoration: none; display: block; }
-.btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--line); }
-.lessons { display: grid; gap: 0.6rem; }
-.lesson { display: flex; align-items: center; gap: 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem; font: inherit; color: var(--fg); text-align: left; width: 100%; cursor: pointer; }
-.lesson:disabled { cursor: default; opacity: 0.6; }
-.lesson .n { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--font-display); font-weight: 700; flex: none; }
-.lesson .t { flex: 1; min-width: 0; }
-.lesson .t b { display: block; }
-.lesson .t span { font-size: 0.9rem; color: var(--muted); }
-.flash { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; min-height: 15rem; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; cursor: pointer; font: inherit; color: var(--fg); width: 100%; }
-.flash .w { font-family: var(--font-display); font-size: 2.1rem; font-weight: 500; color: var(--accent); }
-.flash .tr { font-size: 1.35rem; font-weight: 600; }
-.flash .say { color: var(--muted); }
-.flash .hint { font-size: 0.85rem; color: var(--muted); }
-.listen { font: inherit; font-size: 0.95rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 0.5rem 1rem; cursor: pointer; align-self: center; }
-.count { text-align: center; color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-.phrase { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
-.phrase:last-child { border-bottom: none; }
-.phrase .t { min-width: 0; }
-.phrase b { color: var(--accent); font-weight: 600; }
-.phrase span { display: block; font-size: 0.92rem; color: var(--muted); }
-.phrase .ok { color: var(--ok); font-size: 0.85rem; font-weight: 600; flex: none; }
-.mini { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 0.3rem 0.7rem; cursor: pointer; flex: none; }
-nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); z-index: 5; }
-nav.tabs .wrapn { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
-nav.tabs button { font: inherit; font-size: 0.85rem; font-weight: 600; background: none; border: none; color: var(--muted); padding: 0.55rem 0 0.7rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
-nav.tabs button svg { width: 24px; height: 24px; }
-nav.tabs button[aria-current="page"] { color: var(--accent); }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+body { background: var(--bg); color: var(--fg); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; font-size: 18px; line-height: 1.6; }
+h1, h2, h3, .disp { font-family: "Comfortaa", "Segoe UI", system-ui, sans-serif; line-height: 1.25; }
+h1 { font-size: 1.6rem; margin: 0 0 .6rem; } h2 { font-size: 1.35rem; margin: 0 0 .6rem; } h3 { font-size: 1.1rem; margin: 1.6rem 0 .4rem; color: var(--leaf); }
+p { margin: 0 0 .8rem; }
+.inner { max-width: 34rem; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+header .inner { display: flex; justify-content: center; gap: 1.6rem; padding-block: .7rem .3rem; }
+header button { font: 700 1.05rem "Comfortaa", system-ui, sans-serif; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--muted); padding: .3rem .2rem; cursor: pointer; }
+header button[aria-pressed="true"] { color: var(--fg); border-color: var(--leaf); }
+main .inner { padding-block: 1.2rem 7rem; }
+.muted { color: var(--muted); } .small { font-size: .9rem; }
+.mark { color: var(--fruit); font-weight: 700; }
+.btn { font: 700 1.05rem "Nunito", system-ui, sans-serif; display: block; width: 100%; border: 0; border-radius: 999px; padding: .85rem 1rem; background: var(--leaf); color: var(--on-leaf); cursor: pointer; text-align: center; text-decoration: none; margin-top: 1.2rem; }
+.btn.soft { background: var(--leaf-soft); color: var(--fg); margin-top: .6rem; }
+.link { background: none; border: 0; font: inherit; font-size: .95rem; color: var(--muted); padding: 0; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .8rem; }
+.chip { font: 600 1rem "Nunito", system-ui, sans-serif; border: 0; border-radius: 999px; background: var(--leaf-soft); color: var(--fg); padding: .45rem .95rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--leaf); color: var(--on-leaf); }
+.chip:disabled { opacity: .35; cursor: default; }
+/* путь по дереву */
+.trail { list-style: none; margin: 0; padding: 0; }
+.trail li { position: relative; padding: 0 0 1.1rem 2.4rem; }
+.trail li::before { content: ""; position: absolute; left: .72rem; top: 0; bottom: 0; width: 6px; background: var(--trunk); }
+.trail li:last-child::before { bottom: auto; height: 1rem; }
+.trail li::after { content: ""; position: absolute; left: .1rem; top: .2rem; width: 1.5rem; height: 1.5rem; border-radius: 50% 0 50% 50%; background: var(--line); }
+.trail li.done::after { background: var(--leaf); }
+.trail li.now::after { background: var(--fruit); }
+.trail button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.trail button:disabled { cursor: default; color: var(--muted); }
+.trail b { display: block; }
+/* дерево-конструктор */
+.tree { display: flex; flex-direction: column; align-items: center; text-align: center; margin: .6rem 0; }
+.crown { font-size: 1.9rem; color: var(--leaf); font-weight: 700; overflow-wrap: anywhere; }
+.branch { width: 7rem; height: 1.4rem; border: 5px solid var(--trunk); border-width: 0 5px 5px; border-radius: 0 0 50% 50%; }
+.node { font-size: 1.8rem; font-weight: 700; color: var(--fruit); line-height: 1.2; }
+.stem { width: 8px; height: 1.6rem; background: var(--trunk); }
+.rootw { font-size: 1.9rem; font-weight: 700; border-bottom: 8px solid var(--trunk); padding: 0 1.5rem .2rem; }
+.tree small { font: 400 .85rem "Nunito", system-ui, sans-serif; color: var(--muted); display: block; }
+table { width: 100%; border-collapse: collapse; margin: .3rem 0 .8rem; }
+td { padding: .4rem .2rem; border-bottom: 1px dashed var(--line); vertical-align: top; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .55rem 0; border-bottom: 1px dashed var(--line); }
+.row > div { min-width: 0; }
+.say { flex: none; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 0; background: var(--leaf-soft); color: var(--leaf); cursor: pointer; display: grid; place-items: center; }
+.say svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.talk { margin: 0 0 .7rem; padding: .6rem 1rem; background: var(--leaf-soft); border-radius: 20px 20px 20px 4px; margin-right: 2.5rem; }
+.talk.me { margin: 0 0 .7rem 2.5rem; border-radius: 20px 20px 4px 20px; background: transparent; border: 2px solid var(--leaf); }
+.talk button { background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; width: 100%; }
+.opts { display: grid; gap: .5rem; }
+.opt { font: inherit; text-align: left; background: transparent; color: var(--fg); border: 2px solid var(--line); border-radius: 999px; padding: .65rem 1.1rem; cursor: pointer; }
+.opt.right { border-color: var(--leaf); background: var(--leaf-soft); }
+.opt.wrong { border-color: var(--bad); color: var(--bad); }
+.fb { min-height: 1.6rem; margin-top: .8rem; font-weight: 700; }
+.fb.ok { color: var(--leaf); } .fb.no { color: var(--bad); }
+.slot { min-height: 3.2rem; border-bottom: 3px solid var(--trunk); padding: .4rem 0; display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.big { font-size: 1.5rem; font-weight: 700; text-align: center; margin: .8rem 0; overflow-wrap: anywhere; }
+.flash { display: block; width: 100%; min-height: 13rem; background: var(--leaf-soft); color: var(--fg); border: 0; border-radius: 50% 8% 50% 8% / 30% 8% 30% 8%; font: inherit; cursor: pointer; padding: 1.5rem; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 3px solid var(--trunk); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); z-index: 5; }
+nav div { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+nav button { font: 700 .82rem "Nunito", system-ui, sans-serif; background: none; border: 0; color: var(--muted); padding: .85rem 0 .95rem; cursor: pointer; }
+nav button[aria-current="page"] { color: var(--leaf); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--fruit); outline-offset: 2px; }
 </style>
 </head>
 <body>
 
-<header><div class="inner">
-  <span class="brand">Мамины языки</span>
-  <div class="seg" role="group" aria-label="Язык">
-    <button id="l-tr" data-l="tr">Турецкий</button>
-    <button id="l-es" data-l="es">Испанский</button>
-  </div>
+<header><div class="inner" role="group" aria-label="Язык">
+  <button id="l-tr" data-l="tr">Турецкий</button>
+  <button id="l-es" data-l="es">Испанский</button>
 </div></header>
-
 <main><div class="inner" id="screen"></div></main>
-
-<nav class="tabs"><div class="wrapn">
-  <button data-t="today" id="t-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Сегодня</button>
-  <button data-t="lessons" id="t-lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Уроки</button>
-  <button data-t="cards" id="t-cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Карточки</button>
+<nav><div>
+  <button id="t-today" data-t="today">Сегодня</button>
+  <button id="t-lessons" data-t="lessons">Уроки</button>
+  <button id="t-rules" data-t="rules">Правила</button>
+  <button id="t-cards" data-t="cards">Слова</button>
 </div></nav>
 
 <script>
-const DATA = {
-  tr: {
-    hello: "Günaydın!", helloRu: "Доброе утро!", voice: "tr-TR",
-    phrases: [
-      ["Merhaba", "Привет, здравствуйте", "мерхаба"],
-      ["Günaydın", "Доброе утро", "гюнайдын"],
-      ["İyi akşamlar", "Добрый вечер", "ийи акшамлар"],
-      ["Teşekkür ederim", "Спасибо", "тешеккюр эдерим"],
-      ["Lütfen", "Пожалуйста (когда просишь)", "лютфен"],
-      ["Evet / Hayır", "Да / Нет", "эвет / хайыр"],
-      ["Nasılsın?", "Как дела?", "насылсын"],
-      ["İyiyim", "У меня всё хорошо", "ийийим"],
-      ["Görüşürüz", "Увидимся", "гёрюшюрюз"],
-      ["Hoşça kal", "До свидания (говорит тот, кто уходит)", "хошча кал"]
-    ]
-  },
-  es: {
-    hello: "¡Buenos días!", helloRu: "Доброе утро!", voice: "es-ES",
-    phrases: [
-      ["Hola", "Привет, здравствуйте", "ола"],
-      ["Buenos días", "Доброе утро, добрый день", "буэнос диас"],
-      ["Buenas noches", "Добрый вечер, спокойной ночи", "буэнас ночес"],
-      ["Gracias", "Спасибо", "грасиас"],
-      ["Por favor", "Пожалуйста (когда просишь)", "пор фавор"],
-      ["Sí / No", "Да / Нет", "си / но"],
-      ["¿Qué tal?", "Как дела?", "ке таль"],
-      ["Bien", "Хорошо", "бьен"],
-      ["Hasta luego", "До встречи", "аста луэго"],
-      ["Adiós", "До свидания", "адьос"]
-    ]
-  }
-};
-const LESSONS = [
-  ["Приветствия", "10 фраз: здороваться, благодарить, прощаться"],
-  ["Числа от 1 до 20", "Цены, время, номер комнаты"],
-  ["Семья", "Мама, сыновья, муж, «у меня три сына»"],
-  ["В кафе", "Заказать, попросить счёт"],
-  ["В магазине", "Сколько стоит, дорого, беру"],
-  ["В отеле и такси", "Адрес, номер, «отвезите меня»"],
-  ["Дни и время", "Сегодня, завтра, который час"]
-];
 const TEST_URL = "../test/";
+
+/* ---------- ТУРЕЦКИЙ ---------- */
+const TR = {
+  voice: "tr-TR", hello: "Günaydın!",
+  title: "Вчера: что я сделала", goal: "После урока ты сможешь рассказать по-турецки, что делала вчера, и спросить об этом другого.",
+  next: ["Что ты делала? Вопросы о прошлом", "Покупки и цены", "Планы на завтра", "О себе и семье", "Нравится и не нравится", "В поездке: такси и отель", "Повторение и тест"],
+  rule: `
+    <p>Это прошедшее время для того, что ты сама видела или делала: ходила, купила, приготовила.</p>
+    <p>По-русски это два слова, «я пришла». По-турецки одно, и растёт оно как дерево: внизу корень (действие), выше ствол (это уже было), на ветке тот, кто это сделал.</p>
+    <p class="disp big">gel + <span class="mark">di</span> + <span class="mark">m</span> = geldim</p>
+    <h3>Шаг 1. Найди корень</h3>
+    <p>Убери от глагола <b>-mek</b> или <b>-mak</b>. Gel<b>mek</b> (приходить) даёт <b>gel</b>. Al<b>mak</b> (брать) даёт <b>al</b>.</p>
+    <h3>Шаг 2. Подбери гласную</h3>
+    <p>Окончание звучит в лад с корнем. Посмотри на его последнюю гласную:</p>
+    <table><tr><td>a, ı</td><td>al<span class="mark">dı</span>m, я взяла</td></tr><tr><td>e, i</td><td>gel<span class="mark">di</span>m, я пришла</td></tr><tr><td>o, u</td><td>oku<span class="mark">du</span>m, я читала</td></tr><tr><td>ö, ü</td><td>gör<span class="mark">dü</span>m, я увидела</td></tr></table>
+    <h3>Шаг 3. D или T</h3>
+    <p>Если корень кончается на глухой согласный <b>p, ç, t, k, f, h, s, ş</b>, вместо d пишем t: yap даёт yap<span class="mark">tı</span>m (я сделала), git даёт git<span class="mark">ti</span>m (я пошла).</p>
+    <h3>Шаг 4. Кто это сделал</h3>
+    <table><tr><td>я (ben)</td><td>geldi<span class="mark">m</span></td></tr><tr><td>ты (sen)</td><td>geldi<span class="mark">n</span></td></tr><tr><td>он, она (o)</td><td>geldi <span class="muted small">без добавки</span></td></tr><tr><td>мы (biz)</td><td>geldi<span class="mark">k</span></td></tr><tr><td>вы (siz)</td><td>geldi<span class="mark">niz</span></td></tr><tr><td>они (onlar)</td><td>geldi<span class="mark">ler</span></td></tr></table>
+    <p class="small muted">В niz и ler гласная тоже подстраивается: aldınız, aldılar. Слово «ben» можно не говорить: буква m уже значит «я».</p>
+    <h3>Как сказать «не»</h3>
+    <p>«Не» растёт внутри слова, сразу после корня: <b>me</b> или <b>ma</b>. Gel<span class="mark">me</span>dim: я не пришла. Al<span class="mark">ma</span>dım: я не взяла.</p>
+    <h3>Как спросить</h3>
+    <p>Частица <b>mi, mı, mu, mü</b> пишется отдельно после слова: Geldin <span class="mark">mi</span>? Ты пришла? Aldın <span class="mark">mı</span>? Ты взяла?</p>
+    <h3>Куда я пошла</h3>
+    <p>Чтобы сказать «куда», к месту добавляют <b>-e</b> или <b>-a</b>: ev → ev<span class="mark">e</span> (домой), pazar → pazar<span class="mark">a</span> (на рынок). Глагол ставится в конце: Pazara gittim.</p>`,
+  words: [["dün","вчера"],["sonra","потом"],["ve","и"],["pazar","рынок"],["ev","дом"],["elma","яблоко"],["yemek","еда"],["gitmek","идти, уходить"],["gelmek","приходить"],["almak","брать, покупать"],["yapmak","делать, готовить"],["görmek","видеть"],["okumak","читать"]],
+  phrase: "Ne yaptın?", phraseRu: "Что ты делала?",
+  video: "https://youglish.com/pronounce/ne%20yapt%C4%B1n/turkish",
+  dialog: [["Dün ne yaptın?","Что ты вчера делала?"],["Pazara gittim.","Я ходила на рынок."],["Ne aldın?","Что ты купила?"],["Elma aldım.","Купила яблоки."],["Sonra ne yaptın?","А что делала потом?"],["Eve geldim ve yemek yaptım.","Пришла домой и приготовила еду."]],
+  ex: [
+    {q:"Вставь окончание: Eve gel___. (я)", a:"dim", o:["dım","tim"], why:"Последняя гласная в gel это e, поэтому di. «Я» добавляет m."},
+    {q:"Вставь окончание: Elma al___. (ты)", a:"dın", o:["din","dım"], why:"В al гласная a, поэтому dı. «Ты» добавляет n."},
+    {q:"Вставь окончание: Yemek yap___. (мы)", a:"tık", o:["dık","tim"], why:"p глухой, поэтому t. «Мы» добавляет k."},
+    {q:"Вставь окончание: O kitap oku___. (она)", a:"du", o:["dum","tu"], why:"В oku гласная u. Для «она» в конце ничего не добавляем."},
+    {build:"Вчера я ходила на рынок.", a:["Dün","pazara","gittim"], extra:["pazar","gitdim"]},
+    {build:"Я пришла домой и приготовила еду.", a:["Eve","geldim","ve","yemek","yaptım"], extra:["yapdım","Evde"]}
+  ],
+  speak: [["Я купила яблоки.","Elma aldım."],["Я не пошла на рынок.","Pazara gitmedim."],["Ты пришла домой?","Eve geldin mi?"],["Расскажи о своём вчерашнем дне двумя фразами.","Например: Dün pazara gittim. Sonra yemek yaptım."]],
+  test: [
+    {q:"Я пришла", a:"geldim", o:["geldin","geliyorum"]},
+    {q:"Я не ходила", a:"gitmedim", o:["gittim mi","gitmiyorum"]},
+    {q:"Ты видела?", a:"Gördün mü?", o:["Gördüm mü?","Gördün mi?"]},
+    {q:"Они сделали", a:"yaptılar", o:["yapdılar","yaptık"]},
+    {q:"Мы читали", a:"okuduk", o:["okudum","okutuk"]}
+  ],
+  cheat: `<table><tr><td>Формула</td><td>корень + (me/ma) + di/ti + кто</td></tr><tr><td>a, ı → dı</td><td>e, i → di</td></tr><tr><td>o, u → du</td><td>ö, ü → dü</td></tr><tr><td>p ç t k f h s ş</td><td>t вместо d</td></tr><tr><td>я, ты, он</td><td>-m, -n, ничего</td></tr><tr><td>мы, вы, они</td><td>-k, -niz, -ler</td></tr><tr><td>вопрос</td><td>mi, mı, mu, mü отдельно</td></tr></table>`,
+  greet: [["Merhaba","Привет, здравствуйте"],["Günaydın","Доброе утро"],["İyi akşamlar","Добрый вечер"],["Teşekkür ederim","Спасибо"],["Lütfen","Пожалуйста (когда просишь)"],["Nasılsın?","Как дела?"],["İyiyim","У меня всё хорошо"],["Görüşürüz","Увидимся"]]
+};
+
+/* ---------- ИСПАНСКИЙ ---------- */
+const ES = {
+  voice: "es-ES", hello: "¡Buenos días!",
+  title: "Где это?", goal: "После урока ты сможешь спросить дорогу по-испански и понять ответ.",
+  next: ["У меня есть, у неё есть: семья", "Вчера, сегодня, завтра", "Кафе и ресторан", "Мой день", "Нравится и не нравится", "В поездке: такси и отель", "Повторение и тест A1"],
+  rule: `
+    <p>Чтобы спросить «где?», нужны всего три части: вопрос <b>¿Dónde</b> (где), глагол <b>está</b> (находится) и то, что ищем.</p>
+    <p class="disp big">¿Dónde <span class="mark">está</span> el baño?</p>
+    <p>По-русски мы говорим просто «где туалет?», а в испанском глагол нужен всегда.</p>
+    <h3>Шаг 1. Одна вещь или несколько</h3>
+    <p>Одна вещь: <b>está</b>. ¿Dónde está la farmacia? Где аптека?</p>
+    <p>Несколько: <b>están</b>. ¿Dónde están las llaves? Где ключи?</p>
+    <h3>Шаг 2. Артикль</h3>
+    <p>Перед словом стоит маленькое слово, которое показывает род и число:</p>
+    <table><tr><td></td><td>одна</td><td>несколько</td></tr><tr><td>мужской род</td><td><span class="mark">el</span> baño</td><td><span class="mark">los</span> baños</td></tr><tr><td>женский род</td><td><span class="mark">la</span> farmacia</td><td><span class="mark">las</span> llaves</td></tr></table>
+    <p class="small muted">Род не всегда совпадает с русским, поэтому учи слово вместе с артиклем.</p>
+    <h3>Шаг 3. «Есть ли тут?»</h3>
+    <p>Если ищешь не конкретное место, а любое, говори <b>hay</b> (есть) и <b>un / una</b>: ¿<span class="mark">Hay</span> una farmacia cerca? Здесь рядом есть аптека?</p>
+    <h3>Шаг 4. Где ты сама</h3>
+    <table><tr><td>я</td><td>est<span class="mark">oy</span></td></tr><tr><td>ты</td><td>est<span class="mark">ás</span></td></tr><tr><td>он, она</td><td>est<span class="mark">á</span></td></tr><tr><td>мы</td><td>est<span class="mark">amos</span></td></tr><tr><td>вы</td><td>est<span class="mark">áis</span></td></tr><tr><td>они</td><td>est<span class="mark">án</span></td></tr></table>
+    <p>Estoy en casa: я дома. ¿Dónde estás? Ты где?</p>
+    <h3>Как понять ответ</h3>
+    <p><b>A la derecha</b> направо, <b>a la izquierda</b> налево, <b>todo recto</b> прямо, <b>cerca</b> близко, <b>lejos</b> далеко.</p>`,
+  words: [["el baño","туалет"],["la farmacia","аптека"],["la tienda","магазин"],["el hotel","отель"],["la playa","пляж"],["las llaves","ключи"],["aquí","здесь"],["allí","там"],["cerca","близко"],["lejos","далеко"],["a la derecha","направо, справа"],["a la izquierda","налево, слева"],["todo recto","прямо"]],
+  phrase: "¿Dónde está?", phraseRu: "Где это?",
+  video: "https://youglish.com/pronounce/d%C3%B3nde%20est%C3%A1/spanish",
+  dialog: [["Perdón, ¿dónde está la farmacia?","Извините, где аптека?"],["Está cerca, todo recto.","Она близко, прямо."],["¿Y hay un baño aquí?","А туалет здесь есть?"],["Sí, allí, a la derecha.","Да, там, справа."],["Muchas gracias.","Большое спасибо."],["De nada.","Не за что."]],
+  ex: [
+    {q:"¿Dónde ___ el hotel?", a:"está", o:["están","estoy"], why:"Отель один, поэтому está."},
+    {q:"¿Dónde ___ las llaves?", a:"están", o:["está","hay"], why:"Ключей несколько, поэтому están."},
+    {q:"¿___ una tienda cerca?", a:"Hay", o:["Está","Están"], why:"Ищем любой магазин (una), поэтому hay."},
+    {q:"¿Dónde está ___ playa?", a:"la", o:["el","las"], why:"Playa женского рода и одна: la."},
+    {build:"Где туалет?", a:["¿Dónde","está","el","baño?"], extra:["la","están"]},
+    {build:"Аптека там, справа.", a:["La","farmacia","está","allí,","a","la","derecha"], extra:["hay","izquierda"]}
+  ],
+  speak: [["Где магазин?","¿Dónde está la tienda?"],["Пляж далеко?","¿La playa está lejos?"],["Я в отеле.","Estoy en el hotel."],["Спроси дорогу и поблагодари.","Например: Perdón, ¿dónde está el hotel? Gracias."]],
+  test: [
+    {q:"Где пляж?", a:"¿Dónde está la playa?", o:["¿Dónde están la playa?","¿Dónde hay la playa?"]},
+    {q:"Налево", a:"a la izquierda", o:["a la derecha","todo recto"]},
+    {q:"Я дома", a:"Estoy en casa", o:["Está en casa","Estás en casa"]},
+    {q:"Здесь есть аптека?", a:"¿Hay una farmacia aquí?", o:["¿Está una farmacia aquí?","¿Hay la farmacia aquí?"]},
+    {q:"Далеко", a:"lejos", o:["cerca","allí"]}
+  ],
+  cheat: `<table><tr><td>одна вещь</td><td>¿Dónde está el / la…?</td></tr><tr><td>несколько</td><td>¿Dónde están los / las…?</td></tr><tr><td>есть ли</td><td>¿Hay un / una…?</td></tr><tr><td>я, ты, она</td><td>estoy, estás, está</td></tr><tr><td>мы, вы, они</td><td>estamos, estáis, están</td></tr></table>`,
+  greet: [["Hola","Привет, здравствуйте"],["Buenos días","Доброе утро"],["Buenas noches","Спокойной ночи"],["Gracias","Спасибо"],["Por favor","Пожалуйста (когда просишь)"],["¿Qué tal?","Как дела?"],["Bien","Хорошо"],["Hasta luego","До встречи"]]
+};
+
+const DATA = { tr: TR, es: ES };
+const STEPS = ["Цель","Правило","Слова","Фраза в видео","Диалог","Упражнения","Мини-тест","Шпаргалка"];
 
 function get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const $ = id => document.getElementById(id);
+const screen = $("screen");
+let lang = get("lang", "tr"), tab = "today", step = null, sub = 0, score = 0, cardSet = "words", idx = 0, flipped = false;
+const L = () => DATA[lang];
+const reached = () => get("reach-" + lang, 0);
 
-let lang = get("lang", "tr"), tab = "today", idx = 0, flipped = false;
-const screen = document.getElementById("screen");
-
-function known() { return get("known-" + lang, []); }
-function markKnown(i, yes) {
-  let k = known().filter(x => x !== i);
-  if (yes) k.push(i);
-  set("known-" + lang, k);
-  const today = new Date().toDateString(), last = get("last-day", null);
-  if (last !== today) {
-    const yest = new Date(Date.now() - 864e5).toDateString();
-    set("streak", last === yest ? get("streak", 0) + 1 : 1);
-    set("last-day", today);
-  }
-}
 function speak(text) {
   try {
-    const u = new SpeechSynthesisUtterance(text.split(" / ")[0]);
-    u.lang = DATA[lang].voice; u.rate = 0.8;
+    const u = new SpeechSynthesisUtterance(text); u.lang = L().voice; u.rate = .8;
     const v = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-").startsWith(lang));
     if (v) u.voice = v;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
+const sayBtn = t => `<button class="say" data-say="${esc(t)}" aria-label="Послушать: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>`;
+function wireSay() { screen.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say)); }
+const rows = list => list.map(w => `<div class="row"><div><b>${esc(w[0])}</b><br><span class="muted">${esc(w[1])}</span></div>${sayBtn(w[0])}</div>`).join("");
 
+/* ---------- дерево-конструктор ---------- */
+const VERBS = [["gelmek","gel",["пришла","пришёл","пришли"]],["almak","al",["взяла","взял","взяли"]],["okumak","oku",["читала","читал","читали"]],["görmek","gör",["увидела","увидел","увидели"]],["yapmak","yap",["сделала","сделал","сделали"]],["gitmek","git",["пошла","пошёл","пошли"]]];
+const PERSONS = ["я","ты","она","мы","вы","они"];
+const THINGS = [["el baño","туалет",0],["la farmacia","аптека",0],["el hotel","отель",0],["las llaves","ключи",1],["la playa","пляж",0],["los niños","дети",1]];
+let bv = 0, bs = 0, bn = false, bt = 0;
+function harmony(w) { const c = [...w].reverse().find(x => "aıeiouöü".includes(x)); return "aı".includes(c) ? "ı" : "ei".includes(c) ? "i" : "ou".includes(c) ? "u" : "ü"; }
+function conjugate(v, s, neg) {
+  const root = VERBS[v][1];
+  const no = neg ? (["ı","u"].includes(harmony(root)) ? "ma" : "me") : "";
+  const base = root + no, h = harmony(base);
+  const past = (!neg && "pçtkfhsş".includes(root.slice(-1)) ? "t" : "d") + h;
+  const end = ["m", "n", "", "k", "n" + h + "z", ["ı","u"].includes(h) ? "lar" : "ler"][s];
+  return { root, no, past, end, word: base + past + end };
+}
+function builder(box) {
+  const chips = (name, list, on) => `<div class="chips">${list.map((x, i) => `<button class="chip" id="${name}-${i}" data-g="${name}" data-i="${i}" aria-pressed="${i === on}">${esc(x)}</button>`).join("")}</div>`;
+  if (lang === "tr") {
+    const c = conjugate(bv, bs, bn), form = VERBS[bv][2][bs === 2 ? 0 : bs > 2 ? 2 : 0];
+    box.innerHTML = `<div class="small muted">Корень: что делать</div>${chips("v", VERBS.map(v => v[0]), bv)}
+      <div class="small muted">Ветка: кто</div>${chips("s", PERSONS, bs)}
+      <div class="chips"><button class="chip" id="neg" aria-pressed="${bn}">Добавить «не»</button></div>
+      <div class="tree" aria-live="polite">
+        <div class="crown disp">${c.word}</div><small>${PERSONS[bs]} ${bn ? "не " : ""}${form}</small>
+        <div class="branch"></div>
+        <div class="node">${c.end || "∅"}<small>кто: ${PERSONS[bs]}</small></div><div class="stem"></div>
+        <div class="node">${c.past}<small>это уже было</small></div><div class="stem"></div>
+        ${c.no ? `<div class="node">${c.no}<small>не</small></div><div class="stem"></div>` : ""}
+        <div class="rootw disp">${c.root}</div><small>корень</small>
+      </div><div style="text-align:center">${sayBtn(c.word).replace('class="say"', 'class="say" style="margin:auto"')}</div>`;
+  } else {
+    const t = THINGS[bt], verb = t[2] ? "están" : "está", q = `¿Dónde ${verb} ${t[0]}?`;
+    box.innerHTML = `<div class="small muted">Что ищем</div>${chips("t", THINGS.map(x => x[0]), bt)}
+      <div class="tree" aria-live="polite">
+        <div class="crown disp">${q}</div><small>Где ${t[1]}?</small><div class="branch"></div>
+        <div class="node">${t[0]}<small>${t[2] ? "несколько" : "одна вещь"}</small></div><div class="stem"></div>
+        <div class="node">${verb}<small>находится</small></div><div class="stem"></div>
+        <div class="rootw disp">¿Dónde</div><small>где</small>
+      </div><div style="text-align:center">${sayBtn(q).replace('class="say"', 'class="say" style="margin:auto"')}</div>`;
+  }
+  box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (b.dataset.g === "v") bv = i; else if (b.dataset.g === "s") bs = i; else bt = i; builder(box); });
+  const n = box.querySelector("#neg"); if (n) n.onclick = () => { bn = !bn; builder(box); };
+  box.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+}
+
+/* ---------- экраны ---------- */
+function go(t) { tab = t; step = null; idx = 0; flipped = false; render(); }
+function openStep(n) { tab = "lessons"; step = n; sub = 0; score = 0; if (n > reached()) set("reach-" + lang, n); render(); }
 function render() {
-  document.body.className = lang;
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
-  document.querySelectorAll("nav.tabs button").forEach(b => b.dataset.t === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  ({ today, lessons, cards })[tab]();
+  document.querySelectorAll("header button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  document.querySelectorAll("nav button").forEach(b => b.dataset.t === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  step !== null ? lessonStep() : ({ today, lessons, rules, cards })[tab]();
   window.scrollTo(0, 0);
 }
-
 function today() {
-  const d = DATA[lang], k = known().length, n = d.phrases.length;
-  screen.innerHTML = `
-    <p class="proto">Прототип. Работает первый урок, остальные уроки сделаем после маминого теста.</p>
-    <div><p class="hello">${esc(d.hello)}</p><p style="color:var(--muted)">${d.helloRu} Сегодня 10 минут.</p></div>
-    <div class="card hl">
-      <span class="label">Урок дня</span>
-      <h2>Приветствия</h2>
-      <div class="meter"><i style="width:${k / n * 100}%"></i></div>
-      <p style="font-size:.95rem">Запомнено ${k} из ${n} фраз</p>
-      <button class="btn" id="go-cards">${k ? "Продолжить" : "Начать"}</button>
-    </div>
-    <div class="row">
-      <div class="card stat"><b>${get("streak", 0)}</b><span>дней подряд</span></div>
-      <div class="card stat"><b>${k}</b><span>фраз знаю</span></div>
-    </div>
-    <div class="card">
-      <span class="label">Проверить уровень</span>
-      <p>Мини-тест на 12 вопросов покажет, что ты уже знаешь.</p>
-      <a class="btn ghost" href="${TEST_URL}">Пройти тест</a>
-    </div>`;
-  document.getElementById("go-cards").onclick = () => { tab = "cards"; idx = 0; flipped = false; render(); };
+  const r = reached(), done = get("done-" + lang, false);
+  screen.innerHTML = `<h1>${L().hello}</h1><p class="muted">${done ? "Урок 1 пройден. Можно повторить." : "Сегодня достаточно 10 минут."}</p>
+    <div class="tree"><div class="crown disp">${done ? "Дерево выросло" : "Дерево растёт"}</div><div class="branch"></div>
+    <div class="node">${r + (done ? 1 : 0)} из ${STEPS.length}<small>листьев на уроке 1</small></div><div class="stem"></div><div class="rootw disp">${esc(L().title)}</div></div>
+    <button class="btn" id="cont">${r ? "Продолжить урок" : "Начать урок"}</button>
+    <a class="btn soft" href="${TEST_URL}">Проверить свой уровень</a>`;
+  $("cont").onclick = () => openStep(done ? 0 : r);
 }
-
 function lessons() {
-  const d = DATA[lang], k = known();
-  screen.innerHTML = `
-    <h1>Уроки</h1>
-    <div class="lessons">
-      ${LESSONS.map((l, i) => `
-        <button class="lesson" id="les-${i}" ${i ? "disabled" : ""}>
-          <span class="n">${i + 1}</span>
-          <span class="t"><b>${l[0]}</b><span>${i ? "Скоро" : l[1]}</span></span>
-        </button>`).join("")}
-    </div>
-    <div class="card">
-      <span class="label">Урок 1 · все фразы</span>
-      ${d.phrases.map((p, i) => `
-        <div class="phrase">
-          <div class="t"><b>${esc(p[0])}</b><span>${esc(p[1])} · [${esc(p[2])}]</span></div>
-          ${k.includes(i) ? `<span class="ok">Знаю</span>` : `<button class="mini" data-say="${i}">Послушать</button>`}
-        </div>`).join("")}
-    </div>`;
-  document.getElementById("les-0").onclick = () => { tab = "cards"; idx = 0; flipped = false; render(); };
-  screen.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(d.phrases[b.dataset.say][0]));
+  const r = reached(), done = get("done-" + lang, false);
+  screen.innerHTML = `<h1>Урок 1. ${esc(L().title)}</h1><p class="muted">Нажми на любой лист.</p>
+    <ul class="trail">${STEPS.map((s, i) => `<li class="${done || i < r ? "done" : i === r ? "now" : ""}"><button id="st-${i}"><b>${i + 1}. ${s}</b></button></li>`).join("")}</ul>
+    <h3>Что вырастет дальше</h3>
+    <ul class="trail">${L().next.map((s, i) => `<li><button disabled><b>Урок ${i + 2}</b>${esc(s)} · скоро</button></li>`).join("")}</ul>`;
+  STEPS.forEach((_, i) => $("st-" + i).onclick = () => openStep(i));
+}
+function rules() {
+  screen.innerHTML = `<h1>${esc(L().title)}</h1>${L().rule}<h3>Попробуй сама</h3><div id="bld"></div><h3>Шпаргалка</h3>${L().cheat}`;
+  builder($("bld"));
+}
+function cards() {
+  const list = cardSet === "words" ? L().words : L().greet, p = list[idx % list.length];
+  screen.innerHTML = `<div class="chips"><button class="chip" id="cs-w" aria-pressed="${cardSet === "words"}">Слова урока</button><button class="chip" id="cs-g" aria-pressed="${cardSet === "greet"}">Приветствия</button></div>
+    <p class="muted small">${idx % list.length + 1} из ${list.length}</p>
+    <button class="flash" id="flip"><span class="disp big" style="display:block">${esc(p[0])}</span><span class="${flipped ? "" : "muted small"}">${flipped ? esc(p[1]) : "Вспомни перевод и нажми"}</span></button>
+    <button class="btn soft" data-say="${esc(p[0])}">Послушать</button><button class="btn" id="nx">Следующее слово</button>`;
+  $("cs-w").onclick = () => { cardSet = "words"; idx = 0; flipped = false; cards(); };
+  $("cs-g").onclick = () => { cardSet = "greet"; idx = 0; flipped = false; cards(); };
+  $("flip").onclick = () => { flipped = !flipped; cards(); };
+  $("nx").onclick = () => { idx++; flipped = false; cards(); };
+  wireSay();
 }
 
-function cards() {
-  const d = DATA[lang], p = d.phrases[idx], n = d.phrases.length;
-  screen.innerHTML = `
-    <p class="count">Карточка ${idx + 1} из ${n} · Приветствия</p>
-    <button class="flash" id="flash" aria-label="Перевернуть карточку">
-      <span class="w">${esc(p[0])}</span>
-      ${flipped
-        ? `<span class="tr">${esc(p[1])}</span><span class="say">[${esc(p[2])}]</span>`
-        : `<span class="hint">Вспомни перевод и нажми на карточку</span>`}
-    </button>
-    <button class="listen" id="listen">Послушать</button>
-    ${flipped ? `<div class="row">
-      <button class="btn ghost" id="again">Ещё учу</button>
-      <button class="btn" id="know">Знаю</button>
-    </div>` : ""}`;
-  document.getElementById("flash").onclick = () => { flipped = !flipped; cards(); };
-  document.getElementById("listen").onclick = () => speak(p[0]);
-  const next = yes => { markKnown(idx, yes); idx = (idx + 1) % n; flipped = false; cards(); };
-  if (flipped) {
-    document.getElementById("again").onclick = () => next(false);
-    document.getElementById("know").onclick = () => next(true);
+function shell(body, nextLabel) {
+  screen.innerHTML = `<button class="link" id="back">← Все шаги</button><p class="muted small">Урок 1 · шаг ${step + 1} из ${STEPS.length} · ${STEPS[step]}</p>${body}${nextLabel ? `<button class="btn" id="next">${nextLabel}</button>` : ""}`;
+  $("back").onclick = () => { step = null; render(); };
+  if (nextLabel) $("next").onclick = () => openStep(step + 1);
+  wireSay();
+}
+function lessonStep() {
+  const d = L();
+  if (step === 0) shell(`<h1>${esc(d.title)}</h1><p>${esc(d.goal)}</p><p class="muted">Восемь листьев: правило, слова, фраза в видео, диалог, упражнения, мини-тест и шпаргалка. Можно проходить частями.</p>`, "Начать");
+  else if (step === 1) { shell(`<h2>Правило</h2>${d.rule}<h3>Вырасти слово сама</h3><div id="bld"></div>`, "Понятно, к словам"); builder($("bld")); }
+  else if (step === 2) shell(`<h2>Слова урока</h2><p class="muted">Нажми на кружок, послушай и повтори вслух.</p>${rows(d.words)}`, "Дальше");
+  else if (step === 3) shell(`<h2>Фраза в живой речи</h2><p class="disp big">${esc(d.phrase)}</p><p style="text-align:center">${esc(d.phraseRu)}</p>
+    <p>По кнопке откроется сайт YouGlish: он включает отрывки из видео на YouTube, где звучит эта фраза. Послушай три отрывка и повтори. Следующий отрывок включается стрелкой.</p>
+    <a class="btn soft" href="${d.video}" target="_blank" rel="noreferrer">Смотреть отрывки</a>
+    <p class="muted small" style="margin-top:.8rem">Это чужой сайт, ролики там разные. Если не открывается, послушай фразу здесь.</p>
+    <button class="btn soft" data-say="${esc(d.phrase)}">Послушать фразу</button>`, "Дальше");
+  else if (step === 4) {
+    shell(`<h2>Диалог</h2><p class="muted">Сначала прочитай и послушай. Потом включи «Моя роль» и вспомни свои реплики сама.</p><div class="chips"><button class="chip" id="role" aria-pressed="${sub === 1}">Моя роль</button></div>
+      ${d.dialog.map((x, i) => `<div class="talk ${i % 2 ? "me" : ""}"><button data-line="${i}"><b>${sub === 1 && i % 2 ? "Скажи сама и нажми" : esc(x[0])}</b><br><span class="muted small">${esc(x[1])}</span></button></div>`).join("")}`, "К упражнениям");
+    $("role").onclick = () => { sub = sub ? 0 : 1; lessonStep(); };
+    screen.querySelectorAll("[data-line]").forEach(b => b.onclick = () => { const x = d.dialog[b.dataset.line]; b.querySelector("b").textContent = x[0]; speak(x[0]); });
+  }
+  else if (step === 5) exercise();
+  else if (step === 6) quiz();
+  else {
+    set("done-" + lang, true);
+    shell(`<h2>Шпаргалка</h2>${d.cheat}<p>Урок пройден. Дерево выросло.</p><p class="muted small">Шпаргалка всегда лежит во вкладке «Правила».</p><button class="btn" id="home">На главную</button>`);
+    $("home").onclick = () => go("today");
+  }
+}
+function choose(item, count, onNext) {
+  const opts = shuffle([item.a, ...item.o]);
+  shell(`<p class="muted small">${count}</p><p class="disp big">${esc(item.q)}</p><div class="opts">${opts.map((o, i) => `<button class="opt" id="o-${i}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="go" hidden>Дальше</button>`);
+  screen.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const ok = b.dataset.v === item.a;
+    screen.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.v === item.a) x.classList.add("right"); });
+    if (!ok) b.classList.add("wrong"); else score++;
+    $("fb").textContent = (ok ? "Верно. " : `Правильно: ${item.a}. `) + (item.why || "");
+    $("fb").className = "fb " + (ok ? "ok" : "no");
+    $("go").hidden = false;
+  });
+  $("go").onclick = onNext;
+}
+function exercise() {
+  const d = L(), n = d.ex.length, total = n + d.speak.length;
+  const nextSub = () => { sub++; exercise(); window.scrollTo(0, 0); };
+  if (sub < n && d.ex[sub].q) choose(d.ex[sub], `Задание ${sub + 1} из ${total}`, nextSub);
+  else if (sub < n) {
+    const e = d.ex[sub], pool = shuffle([...e.a, ...e.extra]); let picked = [];
+    shell(`<p class="muted small">Задание ${sub + 1} из ${total} · собери фразу</p><p class="disp big">${esc(e.build)}</p><div class="slot" id="slot"></div><div class="chips" id="pool"></div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="chk">Проверить</button><button class="btn" id="go" hidden>Дальше</button>`);
+    const draw = () => {
+      $("slot").innerHTML = picked.map((p, i) => `<button class="chip" data-out="${i}">${esc(pool[p])}</button>`).join("");
+      $("pool").innerHTML = pool.map((w, i) => `<button class="chip" data-in="${i}" ${picked.includes(i) ? "disabled" : ""}>${esc(w)}</button>`).join("");
+      screen.querySelectorAll("[data-in]").forEach(b => b.onclick = () => { picked.push(+b.dataset.in); draw(); });
+      screen.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { picked.splice(+b.dataset.out, 1); draw(); });
+    };
+    draw();
+    $("chk").onclick = () => {
+      if (!picked.length) { $("fb").textContent = "Сначала нажми на слова снизу."; $("fb").className = "fb no"; return; }
+      const ok = picked.map(p => pool[p]).join(" ") === e.a.join(" ");
+      $("fb").textContent = ok ? "Верно." : "Правильно: " + e.a.join(" ");
+      $("fb").className = "fb " + (ok ? "ok" : "no");
+      $("chk").hidden = true; $("go").hidden = false; speak(e.a.join(" "));
+    };
+    $("go").onclick = nextSub;
+  } else {
+    const s = d.speak[sub - n], last = sub === total - 1;
+    shell(`<p class="muted small">Задание ${sub + 1} из ${total} · скажи вслух</p><p class="disp big">${esc(s[0])}</p><p class="big mark" id="ans" hidden>${esc(s[1])}</p><button class="btn soft" id="show">Показать ответ</button><button class="btn" id="go">${last ? "К мини-тесту" : "Дальше"}</button>`);
+    $("show").onclick = () => { $("ans").hidden = false; speak(s[1].replace("Например: ", "")); };
+    $("go").onclick = last ? () => openStep(6) : nextSub;
+  }
+}
+function quiz() {
+  const d = L();
+  if (sub < d.test.length) choose(d.test[sub], `Вопрос ${sub + 1} из ${d.test.length}`, () => { sub++; quiz(); window.scrollTo(0, 0); });
+  else {
+    shell(`<h2>${score} из ${d.test.length}</h2><p>${score === d.test.length ? "Всё верно. Отличная работа." : score >= 3 ? "Хорошо. Загляни в шпаргалку и закрепи." : "Перечитай правило и попробуй ещё раз. Так и должно быть в начале."}</p><button class="btn soft" id="again">Пройти ещё раз</button>`, "К шпаргалке");
+    $("again").onclick = () => openStep(6);
   }
 }
 
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { lang = b.dataset.l; set("lang", lang); idx = 0; flipped = false; render(); });
-document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; if (tab === "cards") { idx = 0; flipped = false; } render(); });
+document.querySelectorAll("header button").forEach(b => b.onclick = () => { lang = b.dataset.l; set("lang", lang); step = null; idx = 0; flipped = false; render(); });
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
 render();
 </script>
 
