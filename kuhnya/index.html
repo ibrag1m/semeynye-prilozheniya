@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Кто готовит">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; min-height: 100vh; }
+[hidden] { display: none !important; }
+</style>
+<title>Кто готовит</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: app shell — today's cook up front, week rota, beginner recipes; fixed bottom tab bar */
+:root {
+  --bg: #f4f7f5; --surface: #ffffff; --fg: #18231d; --muted: #59685f; --line: #d9e2dc;
+  --accent: #2b7a4b; --accent-soft: #e1f1e7; --on-accent: #ffffff; --warn: #9a5b00; --warn-soft: #fbefd9;
+  --font-display: "Rubik", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613; --surface: #1a211d; --fg: #ecf2ee; --muted: #a0b0a6; --line: #2c3730;
+    --accent: #6fd398; --accent-soft: #1b3426; --on-accent: #111613; --warn: #f0b95a; --warn-soft: #3a2d15; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111613; --surface: #1a211d; --fg: #ecf2ee; --muted: #a0b0a6; --line: #2c3730;
+  --accent: #6fd398; --accent-soft: #1b3426; --on-accent: #111613; --warn: #f0b95a; --warn-soft: #3a2d15; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+.inner { max-width: 34rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main .inner { padding-block: 1.25rem 7rem; display: flex; flex-direction: column; gap: 1rem; }
+.proto { font-size: 0.85rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 0.5rem 0.75rem; }
+.date { color: var(--muted); font-size: 0.95rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.card.hl { background: var(--accent-soft); border-color: transparent; }
+.card.warn { background: var(--warn-soft); border-color: transparent; }
+.label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.who { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.dish { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+.dish b { font-size: 1.1rem; }
+.dish span { color: var(--muted); font-size: 0.9rem; flex: none; }
+.btn { font: inherit; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; padding: 0.8rem 1rem; background: var(--accent); color: var(--on-accent); width: 100%; }
+.btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--line); }
+.row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.row > * { flex: 1 1 10rem; min-width: 0; }
+.toast { font-size: 0.9rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+ul.rules { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.week { display: grid; gap: 0; }
+.day { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.day:last-child { border-bottom: none; }
+.day.now { font-weight: 700; }
+.day .d { color: var(--muted); width: 7rem; flex: none; }
+.day.now .d { color: var(--accent); }
+.day .n { flex: 1; text-align: right; }
+.names { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.names label { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.names input { width: 100%; }
+.names label span { width: 4.5rem; color: var(--muted); font-size: 0.9rem; flex: none; }
+.names input { flex: 1; min-width: 0; font: inherit; padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
+.recipes { display: grid; gap: 0.6rem; }
+.recipe { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.85rem 1rem; cursor: pointer; width: 100%; }
+.recipe b { font-size: 1.05rem; }
+.recipe span { color: var(--muted); font-size: 0.9rem; }
+.back { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; padding: 0; align-self: flex-start; }
+.ing { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.2rem; }
+.steps { display: grid; gap: 0.5rem; }
+.step { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; }
+.step input { width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; accent-color: var(--accent); flex: none; }
+.step input:checked + span { color: var(--muted); text-decoration: line-through; }
+.meta { display: flex; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); z-index: 5; }
+nav.tabs .wrapn { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs button { font: inherit; font-size: 0.85rem; font-weight: 600; background: none; border: none; color: var(--muted); padding: 0.55rem 0 0.7rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+nav.tabs button svg { width: 24px; height: 24px; }
+nav.tabs button[aria-current="page"] { color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<main><div class="inner" id="screen"></div></main>
+
+<nav class="tabs"><div class="wrapn">
+  <button data-t="today" id="t-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 3v4M8 5v2M16 5v2"/></svg>Сегодня</button>
+  <button data-t="week" id="t-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Неделя</button>
+  <button data-t="recipes" id="t-recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6"/></svg>Рецепты</button>
+</div></nav>
+
+<script>
+const RECIPES = [
+  { name: "Макароны по-флотски", time: "30 мин", serves: "на 5 человек",
+    ing: ["Макароны — 500 г", "Фарш — 600 г", "Лук — 2 шт.", "Масло растительное — 2 ст. л.", "Соль, перец"],
+    steps: [
+      "Налить в кастрюлю 3 литра воды и поставить на сильный огонь.",
+      "Пока вода греется, мелко порезать лук.",
+      "Разогреть масло на сковороде, жарить лук 5 минут, пока не станет мягким.",
+      "Добавить фарш, разбивать лопаткой и жарить 10–12 минут, пока не пропадёт розовый цвет. Посолить и поперчить.",
+      "Когда вода закипит, посолить её (1 ст. л.), высыпать макароны и варить столько минут, сколько написано на пачке. Иногда помешивать.",
+      "Слить воду и смешать макароны с фаршем."
+    ] },
+  { name: "Курица с картошкой в духовке", time: "15 мин + 50 мин в духовке", serves: "на 5 человек",
+    ing: ["Куриные бёдра — 1,2 кг", "Картошка — 1,5 кг", "Лук — 2 шт.", "Чеснок — 3 зубчика", "Масло растительное — 3 ст. л.", "Соль, паприка, перец"],
+    steps: [
+      "Включить духовку на 200 °C.",
+      "Почистить картошку и порезать каждую на 4 части. Лук порезать кольцами.",
+      "Сложить картошку и лук в противень, полить маслом, посыпать солью, паприкой и перцем, добавить чеснок. Перемешать.",
+      "Сверху положить курицу кожей вверх и тоже посолить.",
+      "Поставить в духовку на 50 минут. Готово, когда картошка легко протыкается вилкой, а сок из курицы прозрачный."
+    ] },
+  { name: "Гречка с котлетами", time: "30 мин", serves: "на 5 человек",
+    ing: ["Гречка — 2 стакана", "Котлеты готовые — 10 шт.", "Масло сливочное — 30 г", "Масло растительное — 2 ст. л.", "Соль"],
+    steps: [
+      "Промыть гречку холодной водой.",
+      "Положить гречку в кастрюлю, налить 4 стакана воды, добавить 1 ч. л. соли и довести до кипения.",
+      "Убавить огонь до минимума, накрыть крышкой и варить 18 минут. Не мешать.",
+      "Пока варится гречка, пожарить котлеты на растительном масле под крышкой, по 6–7 минут с каждой стороны на среднем огне.",
+      "В готовую гречку положить сливочное масло."
+    ] },
+  { name: "Омлет с помидорами и сыром", time: "15 мин", serves: "на 5 человек",
+    ing: ["Яйца — 10 шт.", "Молоко — 150 мл", "Помидоры — 2 шт.", "Сыр — 100 г", "Масло, соль"],
+    steps: [
+      "Взбить вилкой яйца с молоком и щепоткой соли.",
+      "Порезать помидоры кубиками, натереть сыр.",
+      "Разогреть масло на сковороде и обжарить помидоры 2 минуты.",
+      "Залить яйцами, накрыть крышкой и готовить 7–8 минут на слабом огне.",
+      "Посыпать сыром и подержать под крышкой ещё минуту."
+    ] }
+];
+const DAYS = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+const ROTA = [null, 0, 1, 2, 0, 1, 2];   // по индексу getDay(): вс — свободный день
+
+function get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+let names = get("names", ["Брат 1", "Брат 2", "Брат 3"]);
+let tab = "today", open = null;
+const screen = document.getElementById("screen");
+
+function dishFor(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const n = Math.floor((date - start) / 864e5);
+  return n % RECIPES.length;
+}
+function cookOn(day) { const r = ROTA[day]; return r === null ? null : names[r]; }
+
+function render() {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.dataset.t === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  open !== null ? recipe(open) : ({ today, week, recipes })[tab]();
+  window.scrollTo(0, 0);
+}
+
+async function copyList(r, out) {
+  const text = `Купить для «${r.name}»:\n` + r.ing.map(x => "• " + x).join("\n");
+  try { await navigator.clipboard.writeText(text); out.textContent = "Список скопирован. Вставь его в общий чат."; }
+  catch (e) { out.textContent = "Не получилось скопировать. Вот список:\n" + text; out.style.whiteSpace = "pre-line"; }
+}
+
+function today() {
+  const now = new Date(), d = now.getDay(), cook = cookOn(d);
+  const tom = (d + 1) % 7, tomCook = cookOn(tom);
+  const r = RECIPES[dishFor(now)];
+  const washers = cook ? names.filter(n => n !== cook).join(" и ") : "";
+  screen.innerHTML = `
+    <p class="proto">Прототип. Имена и график примерные и хранятся только на этом телефоне. В настоящем приложении график будет общий у всех.</p>
+    <p class="date">${DAYS[d]}, ${now.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}</p>
+    ${cook ? `
+    <div class="card hl">
+      <span class="label">Сегодня готовит</span>
+      <p class="who">${esc(cook)}</p>
+      <p>Посуду моют: ${esc(washers)}</p>
+    </div>
+    <div class="card">
+      <span class="label">Можно приготовить</span>
+      <div class="dish"><b>${esc(r.name)}</b><span>${esc(r.time)}</span></div>
+      <div class="row">
+        <button class="btn" id="open-r">Открыть рецепт</button>
+        <button class="btn ghost" id="copy">Список продуктов</button>
+      </div>
+      <p class="toast" id="toast" aria-live="polite"></p>
+    </div>` : `
+    <div class="card hl">
+      <span class="label">Сегодня</span>
+      <p class="who">Свободный день</p>
+      <p>Доедаем, что осталось, или готовим вместе.</p>
+    </div>`}
+    ${tomCook ? `<div class="card warn"><span class="label">Завтра</span><p>Готовит <b>${esc(tomCook)}</b>. Напиши сегодня в общий чат, что купить.</p></div>` : ""}
+    <div class="card">
+      <span class="label">Наши правила</span>
+      <ul class="rules">
+        <li>Кто готовит, тот не моет посуду.</li>
+        <li>Продукты пишем в общий чат за день.</li>
+        <li>Поменяться днём можно, только договорившись.</li>
+        <li>Не получилось — всё равно едим и не критикуем.</li>
+      </ul>
+    </div>`;
+  if (cook) {
+    document.getElementById("open-r").onclick = () => { open = RECIPES.indexOf(r); render(); };
+    document.getElementById("copy").onclick = () => copyList(r, document.getElementById("toast"));
+  }
+}
+
+function week() {
+  const d = new Date().getDay(), order = [1, 2, 3, 4, 5, 6, 0];
+  screen.innerHTML = `
+    <h1>График на неделю</h1>
+    <div class="card week">
+      ${order.map(i => `<div class="day ${i === d ? "now" : ""}"><span class="d">${DAYS[i]}</span><span class="n">${cookOn(i) ? esc(cookOn(i)) : "Свободный день"}</span></div>`).join("")}
+    </div>
+    <div class="card">
+      <span class="label">Кто в команде</span>
+      <div class="names">
+        ${names.map((n, i) => `<label><span>Повар ${i + 1}</span><input id="name-${i}" value="${esc(n)}" maxlength="20"></label>`).join("")}
+      </div>
+      <p style="font-size:.9rem;color:var(--muted)">Впиши имена братьев, график обновится сам.</p>
+    </div>`;
+  names.forEach((_, i) => {
+    document.getElementById("name-" + i).oninput = e => {
+      names[i] = e.target.value.trim() || "Брат " + (i + 1); set("names", names);
+      const rows = screen.querySelectorAll(".day .n");
+      order.forEach((day, j) => rows[j].textContent = cookOn(day) || "Свободный день");
+    };
+  });
+}
+
+function recipes() {
+  screen.innerHTML = `
+    <h1>Рецепты для новичков</h1>
+    <p style="color:var(--muted)">Простые блюда, которые получаются с первого раза.</p>
+    <div class="recipes">
+      ${RECIPES.map((r, i) => `<button class="recipe" id="r-${i}"><b>${esc(r.name)}</b><span>${esc(r.time)} · ${esc(r.serves)}</span></button>`).join("")}
+    </div>`;
+  RECIPES.forEach((_, i) => document.getElementById("r-" + i).onclick = () => { open = i; render(); });
+}
+
+function recipe(i) {
+  const r = RECIPES[i];
+  screen.innerHTML = `
+    <button class="back" id="back">← Назад</button>
+    <h1>${esc(r.name)}</h1>
+    <div class="meta"><span>${esc(r.time)}</span><span>${esc(r.serves)}</span></div>
+    <div class="card">
+      <span class="label">Продукты</span>
+      <ul class="ing">${r.ing.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <button class="btn ghost" id="copy">Скопировать список</button>
+      <p class="toast" id="toast" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <span class="label">Шаги · отмечай, что сделал</span>
+      <div class="steps">
+        ${r.steps.map((s, j) => `<label class="step"><input type="checkbox" id="s-${i}-${j}"><span>${esc(s)}</span></label>`).join("")}
+      </div>
+    </div>`;
+  document.getElementById("back").onclick = () => { open = null; render(); };
+  document.getElementById("copy").onclick = () => copyList(r, document.getElementById("toast"));
+}
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; open = null; render(); });
+render();
+</script>
+
+</body>
+</html>
