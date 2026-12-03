@@ -18,7 +18,7 @@ body { margin: 0; min-height: 100vh; }
 <title>Мамины языки</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: clean minimalism — one column of text, hairlines, one orange accent for what to remember */
+/* Layout: one linear lesson — progress on top, one screen of content, Back / Next at the bottom */
 :root { --bg: #ffffff; --fg: #111111; --muted: #6b6b6b; --line: #e8e8e8; --accent: #d94100; --ok: #167a3c; --bad: #b3261e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f0f0f; --fg: #f2f2f2; --muted: #9c9c9c; --line: #2a2a2a; --accent: #ff7a3d; --ok: #5fd08f; --bad: #ff8a80; color-scheme: dark; } }
 :root[data-theme="dark"] { --bg: #0f0f0f; --fg: #f2f2f2; --muted: #9c9c9c; --line: #2a2a2a; --accent: #ff7a3d; --ok: #5fd08f; --bad: #ff8a80; color-scheme: dark; }
@@ -26,53 +26,57 @@ body { margin: 0; min-height: 100vh; }
 html, body { overflow-x: clip; }
 body { background: var(--bg); color: var(--fg); font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 18px; line-height: 1.65; }
 h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 1rem; }
-h2 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 1rem; }
-h3 { font-size: 1.1rem; margin: 2.2rem 0 .5rem; }
+h2 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 1rem; }
+h3 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
 p { margin: 0 0 .9rem; }
 .inner { max-width: 34rem; margin: 0 auto; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
-header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; border-bottom: 1px solid var(--line); }
-header .inner { display: flex; gap: 1.5rem; }
-header button { font: 600 1rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: .9rem 0 .7rem; cursor: pointer; }
-header button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
-main .inner { padding-block: 1.8rem 7rem; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+header .inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.2rem; }
+.langs { display: flex; gap: 1.5rem; }
+.tool { font: 600 .95rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: .7rem 0 .5rem; cursor: pointer; }
+.tool[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+.bar { height: 3px; background: var(--line); } .bar i { display: block; height: 100%; background: var(--accent); }
+main .inner { padding-block: 1.6rem 8rem; }
 .muted { color: var(--muted); } .small { font-size: .9rem; }
 .mark { color: var(--accent); font-weight: 600; }
-.big { font-size: 1.7rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin: 1.2rem 0; overflow-wrap: anywhere; }
-.btn { font: 600 1rem "Inter", system-ui, sans-serif; display: block; width: 100%; border: 1px solid var(--fg); border-radius: 4px; padding: .9rem 1rem; background: var(--fg); color: var(--bg); cursor: pointer; text-align: center; text-decoration: none; margin-top: 1.8rem; }
-.btn.soft { background: transparent; color: var(--fg); border-color: var(--line); margin-top: .7rem; }
-.link { background: none; border: 0; font: inherit; font-size: .95rem; color: var(--muted); padding: 0; cursor: pointer; margin-bottom: 1rem; }
+.over { color: var(--accent); font-size: .85rem; font-weight: 600; margin-bottom: .4rem; }
+.big { font-size: 1.65rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin: 1.1rem 0; overflow-wrap: anywhere; }
+.btn { font: 600 1rem "Inter", system-ui, sans-serif; display: block; width: 100%; border: 1px solid var(--fg); border-radius: 4px; padding: .9rem 1rem; background: var(--fg); color: var(--bg); cursor: pointer; text-align: center; text-decoration: none; }
+.btn.soft { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn:disabled { opacity: .3; cursor: default; }
+.gap { margin-top: 1.6rem; } .gap + .btn { margin-top: .7rem; }
+footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+footer .inner { display: grid; grid-template-columns: 1fr 2.2fr; gap: .7rem; padding-block: .8rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: .2rem 0 1rem; }
 .chip { font: 500 1.05rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid var(--line); color: var(--fg); padding: .45rem 0 .25rem; cursor: pointer; }
 .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .chip:disabled { opacity: .3; cursor: default; }
 .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .list li { border-bottom: 1px solid var(--line); }
-.list button { display: flex; gap: 1rem; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: .85rem 0; cursor: pointer; }
-.list button:disabled { color: var(--muted); cursor: default; }
+.list button { display: flex; gap: 1rem; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: .75rem 0; cursor: pointer; }
 .list .num { width: 1.6rem; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .list .name { flex: 1; min-width: 0; }
 .list .state { color: var(--accent); font-size: .9rem; }
-.word { margin: 1.4rem 0 .4rem; text-align: center; }
-.word .big { font-size: 2.6rem; margin: 0; }
+.word { margin: 1.2rem 0 .4rem; text-align: center; } .word .big { font-size: 2.4rem; margin: 0; }
 .parts { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.4rem; margin: .8rem 0; text-align: center; }
 .parts b { display: block; font-size: 1.4rem; } .parts small { display: block; color: var(--muted); font-size: .8rem; }
 table { width: 100%; border-collapse: collapse; margin: .3rem 0 .9rem; }
 td { padding: .55rem .2rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.row { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
 .row > div { min-width: 0; }
-.say { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
-.say svg { width: 1rem; height: 1rem; fill: currentColor; }
-.talk { padding: .8rem 0; border-bottom: 1px solid var(--line); }
-.talk.me { padding-left: 1.6rem; }
+.ex { display: block; margin-top: .35rem; font-size: .95rem; }
+.say { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.say svg { width: .95rem; height: .95rem; fill: currentColor; }
+.talk { padding: .8rem 0; border-bottom: 1px solid var(--line); } .talk.me { padding-left: 1.6rem; }
 .talk button { background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; width: 100%; }
 .opts { display: grid; border-top: 1px solid var(--line); }
 .opt { font: inherit; text-align: left; background: none; color: var(--fg); border: 0; border-bottom: 1px solid var(--line); padding: .95rem 0; cursor: pointer; }
-.opt.right { color: var(--ok); font-weight: 600; }
-.opt.wrong { color: var(--bad); text-decoration: line-through; }
-.fb { min-height: 1.6rem; margin-top: 1rem; font-weight: 600; }
-.fb.ok { color: var(--ok); } .fb.no { color: var(--bad); }
+.verdict { font-weight: 700; margin: 1rem 0 .4rem; }
+.ok { color: var(--ok); } .no { color: var(--bad); }
+.ans { border-top: 1px solid var(--line); }
+.ans .row b.v { font-size: 1.15rem; }
+.tag { display: block; font-size: .8rem; font-weight: 700; }
 .slot { min-height: 3.2rem; border-bottom: 1px solid var(--fg); padding: .3rem 0; display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-bottom: 1rem; }
-.flash { display: block; width: 100%; min-height: 14rem; background: none; color: var(--fg); border: 0; border-block: 1px solid var(--line); font: inherit; cursor: pointer; padding: 1.5rem 0; }
 .video { margin: 0 0 2rem; }
 .frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #000; }
 .frame iframe, .frame button { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; }
@@ -80,128 +84,159 @@ td { padding: .55rem .2rem .55rem 0; border-bottom: 1px solid var(--line); verti
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
 .frame span { position: relative; background: #fff; color: #111; font: 600 1rem "Inter", system-ui, sans-serif; padding: .6rem 1.1rem; border-radius: 4px; }
 .video a { color: var(--muted); font-size: .9rem; }
-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); z-index: 5; }
-nav div { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
-nav button { font: 600 .85rem "Inter", system-ui, sans-serif; background: none; border: 0; color: var(--muted); padding: 1rem 0 1.1rem; cursor: pointer; }
-nav button[aria-current="page"] { color: var(--accent); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
 
-<header><div class="inner" role="group" aria-label="Язык">
-  <button id="l-tr" data-l="tr">Турецкий</button>
-  <button id="l-es" data-l="es">Испанский</button>
-</div></header>
+<header><div class="inner" id="top"></div><div class="bar" id="bar" hidden><i></i></div></header>
 <main><div class="inner" id="screen"></div></main>
-<nav><div>
-  <button id="t-today" data-t="today">Сегодня</button>
-  <button id="t-lessons" data-t="lessons">Уроки</button>
-  <button id="t-rules" data-t="rules">Правила</button>
-  <button id="t-cards" data-t="cards">Слова</button>
-</div></nav>
+<footer id="foot" hidden><div class="inner"><button class="btn soft" id="prev">Назад</button><button class="btn" id="next">Дальше</button></div></footer>
 
 <script>
 const TEST_URL = "../test/";
 
-/* ---------- ТУРЕЦКИЙ ---------- */
+/* Вариант ответа: [текст, пояснение, пример, перевод примера]. Пустой пример значит, что такой формы нет. Первый вариант в списке верный. */
 const TR = {
-  voice: "tr-TR", hello: "Günaydın!",
-  title: "Вчера: что я сделала", goal: "После урока ты сможешь рассказать по-турецки, что делала вчера, и спросить об этом другого.",
-  next: ["Что ты делала? Вопросы о прошлом", "Покупки и цены", "Планы на завтра", "О себе и семье", "Нравится и не нравится", "В поездке: такси и отель", "Повторение и тест"],
-  rule: `
-    <p>Это прошедшее время для того, что ты сама видела или делала: ходила, купила, приготовила.</p>
-    <p>По-русски это два слова, «я пришла». По-турецки одно, и собирается по порядку: действие, потом «это уже было», потом кто это сделал.</p>
-    <p class="big">gel + <span class="mark">di</span> + <span class="mark">m</span> = geldim</p>
-    <h3>Шаг 1. Найди корень</h3>
-    <p>Убери от глагола <b>-mek</b> или <b>-mak</b>. Gel<b>mek</b> (приходить) даёт <b>gel</b>. Al<b>mak</b> (брать) даёт <b>al</b>.</p>
-    <h3>Шаг 2. Подбери гласную</h3>
-    <p>Окончание звучит в лад с корнем. Посмотри на его последнюю гласную:</p>
-    <table><tr><td>a, ı</td><td>al<span class="mark">dı</span>m, я взяла</td></tr><tr><td>e, i</td><td>gel<span class="mark">di</span>m, я пришла</td></tr><tr><td>o, u</td><td>oku<span class="mark">du</span>m, я читала</td></tr><tr><td>ö, ü</td><td>gör<span class="mark">dü</span>m, я увидела</td></tr></table>
-    <h3>Шаг 3. D или T</h3>
-    <p>Если корень кончается на глухой согласный <b>p, ç, t, k, f, h, s, ş</b>, вместо d пишем t: yap даёт yap<span class="mark">tı</span>m (я сделала), git даёт git<span class="mark">ti</span>m (я пошла).</p>
-    <h3>Шаг 4. Кто это сделал</h3>
-    <table><tr><td>я (ben)</td><td>geldi<span class="mark">m</span></td></tr><tr><td>ты (sen)</td><td>geldi<span class="mark">n</span></td></tr><tr><td>он, она (o)</td><td>geldi <span class="muted small">без добавки</span></td></tr><tr><td>мы (biz)</td><td>geldi<span class="mark">k</span></td></tr><tr><td>вы (siz)</td><td>geldi<span class="mark">niz</span></td></tr><tr><td>они (onlar)</td><td>geldi<span class="mark">ler</span></td></tr></table>
-    <p class="small muted">В niz и ler гласная тоже подстраивается: aldınız, aldılar. Слово «ben» можно не говорить: буква m уже значит «я».</p>
-    <h3>Как сказать «не»</h3>
-    <p>«Не» стоит внутри слова, сразу после корня: <b>me</b> или <b>ma</b>. Gel<span class="mark">me</span>dim: я не пришла. Al<span class="mark">ma</span>dım: я не взяла.</p>
-    <h3>Как спросить</h3>
-    <p>Частица <b>mi, mı, mu, mü</b> пишется отдельно после слова: Geldin <span class="mark">mi</span>? Ты пришла? Aldın <span class="mark">mı</span>? Ты взяла?</p>
-    <h3>Куда я пошла</h3>
-    <p>Чтобы сказать «куда», к месту добавляют <b>-e</b> или <b>-a</b>: ev → ev<span class="mark">e</span> (домой), pazar → pazar<span class="mark">a</span> (на рынок). Глагол ставится в конце: Pazara gittim.</p>`,
-  words: [["dün","вчера"],["sonra","потом"],["ve","и"],["pazar","рынок"],["ev","дом"],["elma","яблоко"],["yemek","еда"],["gitmek","идти, уходить"],["gelmek","приходить"],["almak","брать, покупать"],["yapmak","делать, готовить"],["görmek","видеть"],["okumak","читать"]],
-  phrase: "Ne yaptın?", phraseRu: "Что ты делала?",
-  videos: [["aV7onoggEHY", "Что вчера делал Али", "Короткий рассказ, уровень A1"], ["xxv0fvWnPX8", "Dün ne yaptın?", "Вопрос урока и ответы на него"], ["2IBRcBcKA-4", "Читаем и слушаем", "Что ты делала вчера"]],
+  voice: "tr-TR", hello: "Günaydın!", title: "Вчера: что я сделала",
+  learn: ["рассказать, что ты делала вчера: «я пошла», «я купила», «я приготовила»", "спросить другого: «Что ты делала?»", "сказать «я не ходила» и спросить «ты видела?»", "13 новых слов и короткий диалог"],
+  next: ["Что ты делала? Вопросы о прошлом", "Покупки и цены", "Планы на завтра", "О себе и семье"],
+  words: [
+    ["dün","вчера","Dün evdeydim.","Вчера я была дома."],["sonra","потом","Sonra uyudum.","Потом я поспала."],["ve","и","Annem ve babam.","Мама и папа."],
+    ["pazar","рынок","Pazar çok büyük.","Рынок очень большой."],["ev","дом","Evim küçük.","Мой дом маленький."],["elma","яблоко","Elma tatlı.","Яблоко сладкое."],["yemek","еда","Yemek hazır.","Еда готова."],
+    ["gitmek","идти, уходить","İşe gittim.","Я ходила на работу."],["gelmek","приходить","Misafir geldi.","Пришёл гость."],["almak","брать, покупать","Ekmek aldım.","Я купила хлеб."],["yapmak","делать, готовить","Kahve yaptım.","Я сварила кофе."],["görmek","видеть","Seni gördüm.","Я тебя увидела."],["okumak","читать","Kitap okudum.","Я читала книгу."]],
+  rules: [
+    { title: "Что это и какая гласная", builder: false, html: `
+      <p>Это прошедшее время для того, что ты сама видела или делала: ходила, купила, приготовила.</p>
+      <p>По-русски это два слова, «я пришла». По-турецки одно, и собирается оно по порядку: действие, потом «это уже было», потом кто сделал.</p>
+      <p class="big">gel + <span class="mark">di</span> + <span class="mark">m</span> = geldim</p>
+      <h3>Сначала найди корень</h3><p>Убери от глагола <b>-mek</b> или <b>-mak</b>. Gel<b>mek</b> (приходить) даёт <b>gel</b>. Al<b>mak</b> (брать) даёт <b>al</b>.</p>
+      <h3>Потом подбери гласную</h3><p>Окончание звучит в лад с корнем. Посмотри на последнюю гласную корня:</p>
+      <table><tr><td>a, ı</td><td>al<span class="mark">dı</span>m, я взяла</td></tr><tr><td>e, i</td><td>gel<span class="mark">di</span>m, я пришла</td></tr><tr><td>o, u</td><td>oku<span class="mark">du</span>m, я читала</td></tr><tr><td>ö, ü</td><td>gör<span class="mark">dü</span>m, я увидела</td></tr></table>
+      <p>Буква <b>m</b> в конце значит «я».</p>`,
+      practice: [
+        { q: "Eve gel___. (я пришла домой)", o: [["dim","В gel гласная e, поэтому di, а «я» это m.","Eve geldim.","Я пришла домой."],["dım","dım ставят после a и ı.","Elma aldım.","Я купила яблоки."],["tim","tim бывает после e, i, только если корень кончается на глухой согласный.","Pazara gittim.","Я сходила на рынок."]] },
+        { q: "Kitap oku___. (я читала книгу)", o: [["dum","В oku последняя гласная u, поэтому du.","Kitap okudum.","Я читала книгу."],["dim","dim ставят после e и i.","Eve geldim.","Я пришла домой."],["düm","düm ставят после ö и ü.","Seni gördüm.","Я тебя увидела."]] },
+        { q: "Elma al___. (я купила яблоки)", o: [["dım","В al гласная a, поэтому dı.","Ekmek aldım.","Я купила хлеб."],["dim","dim ставят после e и i.","Su verdim.","Я дала воды."],["dum","dum ставят после o и u.","Burada durdum.","Я здесь остановилась."]] }
+      ] },
+    { title: "D или T и кто сделал", builder: true, html: `
+      <h3>D или T</h3><p>Если корень кончается на глухой согласный <b>p, ç, t, k, f, h, s, ş</b>, вместо d пишем t: yap даёт yap<span class="mark">tı</span>m (я сделала), git даёт git<span class="mark">ti</span>m (я пошла).</p>
+      <h3>Кто это сделал</h3>
+      <table><tr><td>я</td><td>geldi<span class="mark">m</span></td></tr><tr><td>ты</td><td>geldi<span class="mark">n</span></td></tr><tr><td>он, она</td><td>geldi <span class="muted small">без добавки</span></td></tr><tr><td>мы</td><td>geldi<span class="mark">k</span></td></tr><tr><td>вы</td><td>geldi<span class="mark">niz</span></td></tr><tr><td>они</td><td>geldi<span class="mark">ler</span></td></tr></table>
+      <p class="small muted">В niz и ler гласная тоже подстраивается: aldınız, aldılar. Слово «ben» (я) можно не говорить.</p>`,
+      practice: [
+        { q: "Yemek yap___. (мы приготовили еду)", o: [["tık","p глухой, поэтому t. После a гласная ı, «мы» это k.","Dün pasta yaptık.","Вчера мы сделали торт."],["dık","dık пишут, когда корень не кончается на глухой.","Ekmek aldık.","Мы купили хлеб."],["tim","tim это «я» после e, i.","Eve gittim.","Я пошла домой."]] },
+        { q: "Elma al___. (ты купила яблоки)", o: [["dın","«Ты» это n, после a гласная ı.","Ne aldın?","Что ты купила?"],["din","din это «ты» после e, i.","Dün geldin.","Ты пришла вчера."],["dım","dım это «я», а не «ты».","Süt aldım.","Я купила молоко."]] },
+        { q: "Annem kitap oku___. (мама читала)", o: [["du","Для «он, она» ничего не добавляем.","Annem okudu.","Мама прочитала."],["dum","dum это «я».","Ben okudum.","Я прочитала."],["tu","tu пишут после глухого согласного.","Annem koştu.","Мама побежала."]] }
+      ] },
+    { title: "«Не», вопрос и «куда»", builder: false, html: `
+      <h3>Как сказать «не»</h3><p>«Не» стоит внутри слова, сразу после корня: <b>me</b> или <b>ma</b>. Gel<span class="mark">me</span>dim: я не пришла. Al<span class="mark">ma</span>dım: я не купила.</p>
+      <h3>Как спросить</h3><p>Частица <b>mi, mı, mu, mü</b> пишется отдельно после слова: Geldin <span class="mark">mi</span>? Ты пришла? Aldın <span class="mark">mı</span>? Ты купила?</p>
+      <h3>Куда</h3><p>Чтобы сказать «куда», к месту добавляют <b>-e</b> или <b>-a</b>: ev → ev<span class="mark">e</span> (домой), pazar → pazar<span class="mark">a</span> (на рынок). Глагол ставится в конце.</p>`,
+      practice: [
+        { q: "Как сказать «я не ходила»?", o: [["gitmedim","me это «не», дальше di и m.","Dün işe gitmedim.","Вчера я не ходила на работу."],["gittim mi","Это вопрос, а не отрицание.","Ben oraya gittim mi?","Разве я туда ходила?"],["gitmiyorum","Это настоящее время: «не иду».","Bugün gitmiyorum.","Сегодня я не иду."]] },
+        { q: "Как спросить «ты видела?»", o: [["Gördün mü?","После ü частица mü, пишется отдельно.","Filmi gördün mü?","Ты видела фильм?"],["Gördüm mü?","Это «я видела?», потому что на конце m.","Ben onu gördüm mü?","Разве я его видела?"],["Gördün mi?","Так не говорят: после ü нужно mü. А mi ставят после e, i.","Eve geldin mi?","Ты пришла домой?"]] },
+        { q: "Pazar___ gittim. (я ходила на рынок)", o: [["a","«Куда» это -a или -e.","Okula gittim.","Я ходила в школу."],["da","da значит «где».","Pazarda elma aldım.","На рынке я купила яблоки."],["dan","dan значит «откуда».","Pazardan geldim.","Я пришла с рынка."]] }
+      ] }
+  ],
   dialog: [["Dün ne yaptın?","Что ты вчера делала?"],["Pazara gittim.","Я ходила на рынок."],["Ne aldın?","Что ты купила?"],["Elma aldım.","Купила яблоки."],["Sonra ne yaptın?","А что делала потом?"],["Eve geldim ve yemek yaptım.","Пришла домой и приготовила еду."]],
-  ex: [
-    {q:"Вставь окончание: Eve gel___. (я)", a:"dim", o:["dım","tim"], why:"Последняя гласная в gel это e, поэтому di. «Я» добавляет m."},
-    {q:"Вставь окончание: Elma al___. (ты)", a:"dın", o:["din","dım"], why:"В al гласная a, поэтому dı. «Ты» добавляет n."},
-    {q:"Вставь окончание: Yemek yap___. (мы)", a:"tık", o:["dık","tim"], why:"p глухой, поэтому t. «Мы» добавляет k."},
-    {q:"Вставь окончание: O kitap oku___. (она)", a:"du", o:["dum","tu"], why:"В oku гласная u. Для «она» в конце ничего не добавляем."},
-    {build:"Вчера я ходила на рынок.", a:["Dün","pazara","gittim"], extra:["pazar","gitdim"]},
-    {build:"Я пришла домой и приготовила еду.", a:["Eve","geldim","ve","yemek","yaptım"], extra:["yapdım","Evde"]}
+  videos: [["aV7onoggEHY","Что вчера делал Али","Короткий рассказ, уровень A1"],["xxv0fvWnPX8","Dün ne yaptın?","Вопрос урока и ответы на него"],["2IBRcBcKA-4","Читаем и слушаем","Что ты делала вчера"]],
+  builds: [
+    { ru: "Вчера я ходила на рынок.", a: ["Dün","pazara","gittim"], extra: ["pazar","gitdim"] },
+    { ru: "Я пришла домой и приготовила еду.", a: ["Eve","geldim","ve","yemek","yaptım"], extra: ["yapdım","Evde"] }
   ],
-  speak: [["Я купила яблоки.","Elma aldım."],["Я не пошла на рынок.","Pazara gitmedim."],["Ты пришла домой?","Eve geldin mi?"],["Расскажи о своём вчерашнем дне двумя фразами.","Например: Dün pazara gittim. Sonra yemek yaptım."]],
+  parts: {
+    "Dün": ["вчера","Dün evdeydim.","Вчера я была дома."], "pazara": ["на рынок (куда)","Pazara gidiyorum.","Я иду на рынок."], "gittim": ["я пошла","İşe gittim.","Я ходила на работу."],
+    "pazar": ["рынок, без «куда»","Pazar çok büyük.","Рынок очень большой."], "gitdim": ["так не пишут: после t нужно ti, правильно gittim","",""],
+    "Eve": ["домой","Eve dönüyorum.","Я возвращаюсь домой."], "geldim": ["я пришла","Yeni geldim.","Я только что пришла."], "ve": ["и","Annem ve babam.","Мама и папа."], "yemek": ["еда","Yemek hazır.","Еда готова."], "yaptım": ["я сделала","Kahve yaptım.","Я сварила кофе."],
+    "yapdım": ["так не пишут: после p нужно tı, правильно yaptım","",""], "Evde": ["дома (где)","Evde kaldım.","Я осталась дома."]
+  },
+  speak: [["Я купила яблоки.","Elma aldım."],["Я не пошла на рынок.","Pazara gitmedim."],["Ты пришла домой?","Eve geldin mi?"]],
   test: [
-    {q:"Я пришла", a:"geldim", o:["geldin","geliyorum"]},
-    {q:"Я не ходила", a:"gitmedim", o:["gittim mi","gitmiyorum"]},
-    {q:"Ты видела?", a:"Gördün mü?", o:["Gördüm mü?","Gördün mi?"]},
-    {q:"Они сделали", a:"yaptılar", o:["yapdılar","yaptık"]},
-    {q:"Мы читали", a:"okuduk", o:["okudum","okutuk"]}
+    { q: "Мы пришли", o: [["geldik","«Мы» это k.","Akşam geldik.","Мы пришли вечером."],["geldim","Это «я пришла».","Ben geldim.","Я пришла."],["geliyoruz","Это настоящее время: «мы идём сюда».","Şimdi geliyoruz.","Мы сейчас идём."]] },
+    { q: "Я не купила", o: [["almadım","ma это «не».","Süt almadım.","Я не купила молоко."],["aldım mı","Это вопрос.","Anahtarı aldım mı?","Я взяла ключ?"],["almıyorum","Это настоящее время: «не беру».","Bugün almıyorum.","Сегодня я не беру."]] },
+    { q: "Ты сделала?", o: [["Yaptın mı?","n это «ты», после ı частица mı.","Ödevini yaptın mı?","Ты сделала задание?"],["Yaptım mı?","Это «я сделала?».","Doğru yaptım mı?","Я правильно сделала?"],["Yaptın mu?","Так не говорят. mu ставят после o, u.","Kitabı okudun mu?","Ты прочитала книгу?"]] },
+    { q: "Они сделали", o: [["yaptılar","После p буква t, «они» это lar.","Yemek yaptılar.","Они приготовили еду."],["yapdılar","Так не пишут: после p не бывает d.","",""],["yaptık","Это «мы сделали».","Bunu biz yaptık.","Это сделали мы."]] },
+    { q: "Мы читали", o: [["okuduk","После u гласная u, «мы» это k.","Birlikte okuduk.","Мы читали вместе."],["okudum","Это «я читала».","Gazete okudum.","Я читала газету."],["okuyoruz","Это настоящее время: «мы читаем».","Şimdi okuyoruz.","Мы сейчас читаем."]] }
   ],
-  cheat: `<table><tr><td>Формула</td><td>корень + (me/ma) + di/ti + кто</td></tr><tr><td>a, ı → dı</td><td>e, i → di</td></tr><tr><td>o, u → du</td><td>ö, ü → dü</td></tr><tr><td>p ç t k f h s ş</td><td>t вместо d</td></tr><tr><td>я, ты, он</td><td>-m, -n, ничего</td></tr><tr><td>мы, вы, они</td><td>-k, -niz, -ler</td></tr><tr><td>вопрос</td><td>mi, mı, mu, mü отдельно</td></tr></table>`,
-  greet: [["Merhaba","Привет, здравствуйте"],["Günaydın","Доброе утро"],["İyi akşamlar","Добрый вечер"],["Teşekkür ederim","Спасибо"],["Lütfen","Пожалуйста (когда просишь)"],["Nasılsın?","Как дела?"],["İyiyim","У меня всё хорошо"],["Görüşürüz","Увидимся"]]
+  cheat: `<table><tr><td>Формула</td><td>корень + (me/ma) + di/ti + кто</td></tr><tr><td>a, ı → dı</td><td>e, i → di</td></tr><tr><td>o, u → du</td><td>ö, ü → dü</td></tr><tr><td>p ç t k f h s ş</td><td>t вместо d</td></tr><tr><td>я, ты, он</td><td>-m, -n, ничего</td></tr><tr><td>мы, вы, они</td><td>-k, -niz, -ler</td></tr><tr><td>вопрос</td><td>mi, mı, mu, mü отдельно</td></tr><tr><td>куда</td><td>-e, -a</td></tr></table>`
 };
 
-/* ---------- ИСПАНСКИЙ ---------- */
 const ES = {
-  voice: "es-ES", hello: "¡Buenos días!",
-  title: "Где это?", goal: "После урока ты сможешь спросить дорогу по-испански и понять ответ.",
-  next: ["У меня есть, у неё есть: семья", "Вчера, сегодня, завтра", "Кафе и ресторан", "Мой день", "Нравится и не нравится", "В поездке: такси и отель", "Повторение и тест A1"],
-  rule: `
-    <p>Чтобы спросить «где?», нужны всего три части: вопрос <b>¿Dónde</b> (где), глагол <b>está</b> (находится) и то, что ищем.</p>
-    <p class="big">¿Dónde <span class="mark">está</span> el baño?</p>
-    <p>По-русски мы говорим просто «где туалет?», а в испанском глагол нужен всегда.</p>
-    <h3>Шаг 1. Одна вещь или несколько</h3>
-    <p>Одна вещь: <b>está</b>. ¿Dónde está la farmacia? Где аптека?</p>
-    <p>Несколько: <b>están</b>. ¿Dónde están las llaves? Где ключи?</p>
-    <h3>Шаг 2. Артикль</h3>
-    <p>Перед словом стоит маленькое слово, которое показывает род и число:</p>
-    <table><tr><td></td><td>одна</td><td>несколько</td></tr><tr><td>мужской род</td><td><span class="mark">el</span> baño</td><td><span class="mark">los</span> baños</td></tr><tr><td>женский род</td><td><span class="mark">la</span> farmacia</td><td><span class="mark">las</span> llaves</td></tr></table>
-    <p class="small muted">Род не всегда совпадает с русским, поэтому учи слово вместе с артиклем.</p>
-    <h3>Шаг 3. «Есть ли тут?»</h3>
-    <p>Если ищешь не конкретное место, а любое, говори <b>hay</b> (есть) и <b>un / una</b>: ¿<span class="mark">Hay</span> una farmacia cerca? Здесь рядом есть аптека?</p>
-    <h3>Шаг 4. Где ты сама</h3>
-    <table><tr><td>я</td><td>est<span class="mark">oy</span></td></tr><tr><td>ты</td><td>est<span class="mark">ás</span></td></tr><tr><td>он, она</td><td>est<span class="mark">á</span></td></tr><tr><td>мы</td><td>est<span class="mark">amos</span></td></tr><tr><td>вы</td><td>est<span class="mark">áis</span></td></tr><tr><td>они</td><td>est<span class="mark">án</span></td></tr></table>
-    <p>Estoy en casa: я дома. ¿Dónde estás? Ты где?</p>
-    <h3>Как понять ответ</h3>
-    <p><b>A la derecha</b> направо, <b>a la izquierda</b> налево, <b>todo recto</b> прямо, <b>cerca</b> близко, <b>lejos</b> далеко.</p>`,
-  words: [["el baño","туалет"],["la farmacia","аптека"],["la tienda","магазин"],["el hotel","отель"],["la playa","пляж"],["las llaves","ключи"],["aquí","здесь"],["allí","там"],["cerca","близко"],["lejos","далеко"],["a la derecha","направо, справа"],["a la izquierda","налево, слева"],["todo recto","прямо"]],
-  phrase: "¿Dónde está?", phraseRu: "Где это?",
-  videos: [["we3NYkz8CMs", "Как спросить дорогу", "Диалог в городе, уровень A1–A2"], ["cVzLWakA_Os", "Спрашиваем и объясняем путь", "Начальный уровень"], ["Er62ENjSRjQ", "¿Dónde está Pocoyó?", "Мультфильм с официального канала"]],
+  voice: "es-ES", hello: "¡Buenos días!", title: "Где это?",
+  learn: ["спросить, где туалет, аптека или отель", "узнать, есть ли что-то рядом", "понять ответ: направо, налево, прямо, близко, далеко", "13 новых слов и короткий диалог"],
+  next: ["У меня есть, у неё есть: семья", "Вчера, сегодня, завтра", "Кафе и ресторан", "Мой день"],
+  words: [
+    ["el baño","туалет","El baño está libre.","Туалет свободен."],["la farmacia","аптека","Voy a la farmacia.","Я иду в аптеку."],["la tienda","магазин","La tienda está cerrada.","Магазин закрыт."],["el hotel","отель","El hotel es bonito.","Отель красивый."],["la playa","пляж","Vamos a la playa.","Идём на пляж."],["las llaves","ключи","Aquí están las llaves.","Вот ключи."],
+    ["aquí","здесь","Estoy aquí.","Я здесь."],["allí","там","El banco está allí.","Банк там."],["cerca","близко","Está muy cerca.","Это очень близко."],["lejos","далеко","No está lejos.","Это недалеко."],["a la derecha","направо, справа","Gira a la derecha.","Поверни направо."],["a la izquierda","налево, слева","Está a la izquierda.","Это слева."],["todo recto","прямо","Siga todo recto.","Идите прямо."]],
+  rules: [
+    { title: "Где: está и están", builder: true, html: `
+      <p>Чтобы спросить «где?», нужны три части: <b>¿Dónde</b> (где), глагол <b>está</b> (находится) и то, что ищем.</p>
+      <p class="big">¿Dónde <span class="mark">está</span> el baño?</p>
+      <p>По-русски мы говорим просто «где туалет?», а в испанском глагол нужен всегда.</p>
+      <h3>Одна вещь или несколько</h3><p>Одна: <b>está</b>. ¿Dónde está la farmacia? Где аптека?</p><p>Несколько: <b>están</b>. ¿Dónde están las llaves? Где ключи?</p>`,
+      practice: [
+        { q: "¿Dónde ___ el hotel?", o: [["está","Отель один, поэтому está.","La playa está cerca.","Пляж близко."],["están","están говорят о нескольких.","Los niños están aquí.","Дети здесь."],["estoy","estoy это «я нахожусь».","Estoy en casa.","Я дома."]] },
+        { q: "¿Dónde ___ las llaves?", o: [["están","Ключей несколько, поэтому están.","Los baños están allí.","Туалеты там."],["está","está говорят об одной вещи.","El baño está allí.","Туалет там."],["estás","estás это «ты находишься».","¿Dónde estás?","Ты где?"]] }
+      ] },
+    { title: "Артикли и «есть ли тут?»", builder: false, html: `
+      <h3>Артикль</h3><p>Перед словом стоит маленькое слово, которое показывает род и число:</p>
+      <table><tr><td></td><td>одна</td><td>несколько</td></tr><tr><td>мужской род</td><td><span class="mark">el</span> baño</td><td><span class="mark">los</span> baños</td></tr><tr><td>женский род</td><td><span class="mark">la</span> farmacia</td><td><span class="mark">las</span> llaves</td></tr></table>
+      <p class="small muted">Род не всегда совпадает с русским, поэтому учи слово вместе с артиклем.</p>
+      <h3>Есть ли тут?</h3><p>Если ищешь не конкретное место, а любое, говори <b>hay</b> (есть) и <b>un / una</b>: ¿<span class="mark">Hay</span> una farmacia cerca? Здесь рядом есть аптека?</p>`,
+      practice: [
+        { q: "¿___ una tienda cerca?", o: [["Hay","Ищем любой магазин (una), поэтому hay.","Hay un banco allí.","Там есть банк."],["Está","está говорят о конкретной вещи с el, la.","Está lejos.","Это далеко."],["Están","Это о нескольких конкретных.","Están en la playa.","Они на пляже."]] },
+        { q: "¿Dónde está ___ playa?", o: [["la","playa женского рода и одна.","La farmacia está allí.","Аптека там."],["el","el для мужского рода.","El baño está aquí.","Туалет здесь."],["las","las для нескольких.","Las llaves están aquí.","Ключи здесь."]] },
+        { q: "¿Dónde están ___ niños?", o: [["los","niños мужского рода и их несколько.","Los baños están allí.","Туалеты там."],["las","las для женского рода.","Las tiendas están cerca.","Магазины близко."],["el","el для одного.","El niño está en casa.","Мальчик дома."]] }
+      ] },
+    { title: "Где ты и как понять дорогу", builder: false, html: `
+      <h3>Где ты сама</h3>
+      <table><tr><td>я</td><td>est<span class="mark">oy</span></td></tr><tr><td>ты</td><td>est<span class="mark">ás</span></td></tr><tr><td>он, она</td><td>est<span class="mark">á</span></td></tr><tr><td>мы</td><td>est<span class="mark">amos</span></td></tr><tr><td>вы</td><td>est<span class="mark">áis</span></td></tr><tr><td>они</td><td>est<span class="mark">án</span></td></tr></table>
+      <h3>Ответы про дорогу</h3><p><b>A la derecha</b> направо, <b>a la izquierda</b> налево, <b>todo recto</b> прямо, <b>cerca</b> близко, <b>lejos</b> далеко.</p>`,
+      practice: [
+        { q: "Nosotros ___ en el hotel. (мы в отеле)", o: [["estamos","«Мы» это estamos.","Estamos en la tienda.","Мы в магазине."],["están","Это «они».","Ellos están aquí.","Они здесь."],["estáis","Это «вы».","¿Estáis en casa?","Вы дома?"]] },
+        { q: "Как сказать «налево»?", o: [["a la izquierda","izquierda это левая сторона.","El baño está a la izquierda.","Туалет слева."],["a la derecha","Это «направо».","El hotel está a la derecha.","Отель справа."],["todo recto","Это «прямо».","La playa está todo recto.","Пляж прямо."]] },
+        { q: "Как сказать «близко»?", o: [["cerca","cerca значит близко.","La tienda está cerca.","Магазин близко."],["lejos","Это «далеко».","El hotel está lejos.","Отель далеко."],["allí","Это «там».","Las llaves están allí.","Ключи там."]] }
+      ] }
+  ],
   dialog: [["Perdón, ¿dónde está la farmacia?","Извините, где аптека?"],["Está cerca, todo recto.","Она близко, прямо."],["¿Y hay un baño aquí?","А туалет здесь есть?"],["Sí, allí, a la derecha.","Да, там, справа."],["Muchas gracias.","Большое спасибо."],["De nada.","Не за что."]],
-  ex: [
-    {q:"¿Dónde ___ el hotel?", a:"está", o:["están","estoy"], why:"Отель один, поэтому está."},
-    {q:"¿Dónde ___ las llaves?", a:"están", o:["está","hay"], why:"Ключей несколько, поэтому están."},
-    {q:"¿___ una tienda cerca?", a:"Hay", o:["Está","Están"], why:"Ищем любой магазин (una), поэтому hay."},
-    {q:"¿Dónde está ___ playa?", a:"la", o:["el","las"], why:"Playa женского рода и одна: la."},
-    {build:"Где туалет?", a:["¿Dónde","está","el","baño?"], extra:["la","están"]},
-    {build:"Аптека там, справа.", a:["La","farmacia","está","allí,","a","la","derecha"], extra:["hay","izquierda"]}
+  videos: [["we3NYkz8CMs","Как спросить дорогу","Диалог в городе, уровень A1–A2"],["cVzLWakA_Os","Спрашиваем и объясняем путь","Начальный уровень"],["Er62ENjSRjQ","¿Dónde está Pocoyó?","Мультфильм с официального канала"]],
+  builds: [
+    { ru: "Где туалет?", a: ["¿Dónde","está","el","baño?"], extra: ["la","están"] },
+    { ru: "Аптека там, справа.", a: ["La","farmacia","está","allí,","a","la","derecha"], extra: ["hay","izquierda"] }
   ],
-  speak: [["Где магазин?","¿Dónde está la tienda?"],["Пляж далеко?","¿La playa está lejos?"],["Я в отеле.","Estoy en el hotel."],["Спроси дорогу и поблагодари.","Например: Perdón, ¿dónde está el hotel? Gracias."]],
+  parts: {
+    "¿Dónde": ["где","¿Dónde vives?","Где ты живёшь?"], "está": ["находится (одна вещь)","El banco está allí.","Банк там."], "el": ["артикль мужского рода","El hotel es bonito.","Отель красивый."], "baño?": ["туалет","El baño está libre.","Туалет свободен."],
+    "la": ["артикль женского рода","Voy a la farmacia.","Я иду в аптеку."], "están": ["находятся (несколько)","Las llaves están aquí.","Ключи здесь."], "La": ["артикль женского рода в начале фразы","La tienda está cerrada.","Магазин закрыт."], "farmacia": ["аптека","Busco una farmacia.","Я ищу аптеку."],
+    "allí,": ["там","Estaré allí.","Я буду там."], "a": ["в, на (направление)","Voy a casa.","Я иду домой."], "derecha": ["правая сторона","Gira a la derecha.","Поверни направо."], "hay": ["есть, имеется","Hay agua.","Есть вода."], "izquierda": ["левая сторона","Gira a la izquierda.","Поверни налево."]
+  },
+  speak: [["Где магазин?","¿Dónde está la tienda?"],["Пляж далеко?","¿La playa está lejos?"],["Я в отеле.","Estoy en el hotel."]],
   test: [
-    {q:"Где пляж?", a:"¿Dónde está la playa?", o:["¿Dónde están la playa?","¿Dónde hay la playa?"]},
-    {q:"Налево", a:"a la izquierda", o:["a la derecha","todo recto"]},
-    {q:"Я дома", a:"Estoy en casa", o:["Está en casa","Estás en casa"]},
-    {q:"Здесь есть аптека?", a:"¿Hay una farmacia aquí?", o:["¿Está una farmacia aquí?","¿Hay la farmacia aquí?"]},
-    {q:"Далеко", a:"lejos", o:["cerca","allí"]}
+    { q: "Где пляж?", o: [["¿Dónde está la playa?","Пляж один: está.","¿Dónde está la salida?","Где выход?"],["¿Dónde están la playa?","Так нельзя: пляж один, а están для нескольких.","¿Dónde están las playas?","Где пляжи?"],["¿Dónde hay la playa?","Так не говорят: hay не ставят с la.","¿Dónde hay una playa?","Где тут есть какой-нибудь пляж?"]] },
+    { q: "Я дома", o: [["Estoy en casa","«Я» это estoy.","Estoy en casa ahora.","Я сейчас дома."],["Está en casa","Это «он или она дома».","Mamá está en casa.","Мама дома."],["Estás en casa","Это «ты дома».","¿Estás en casa?","Ты дома?"]] },
+    { q: "Здесь есть аптека?", o: [["¿Hay una farmacia aquí?","Любая аптека: hay и una.","¿Hay un banco aquí?","Здесь есть банк?"],["¿Está una farmacia aquí?","Так не говорят: с una нужно hay.","¿Está aquí la farmacia?","Та самая аптека здесь?"],["¿Hay la farmacia aquí?","Так не говорят: после hay не ставят la.","¿Hay una tienda aquí?","Здесь есть магазин?"]] },
+    { q: "Прямо", o: [["todo recto","Это «прямо».","Siga todo recto.","Идите прямо."],["a la derecha","Это «направо».","Gira a la derecha.","Поверни направо."],["lejos","Это «далеко».","Mi casa está lejos.","Мой дом далеко."]] },
+    { q: "Где ключи?", o: [["¿Dónde están las llaves?","Ключей несколько: están и las.","¿Dónde están mis llaves?","Где мои ключи?"],["¿Dónde está las llaves?","Так нельзя: с las нужно están.","¿Dónde está la llave?","Где ключ?"],["¿Dónde están los llaves?","Так нельзя: llave женского рода.","¿Dónde están los niños?","Где дети?"]] }
   ],
-  cheat: `<table><tr><td>одна вещь</td><td>¿Dónde está el / la…?</td></tr><tr><td>несколько</td><td>¿Dónde están los / las…?</td></tr><tr><td>есть ли</td><td>¿Hay un / una…?</td></tr><tr><td>я, ты, она</td><td>estoy, estás, está</td></tr><tr><td>мы, вы, они</td><td>estamos, estáis, están</td></tr></table>`,
-  greet: [["Hola","Привет, здравствуйте"],["Buenos días","Доброе утро"],["Buenas noches","Спокойной ночи"],["Gracias","Спасибо"],["Por favor","Пожалуйста (когда просишь)"],["¿Qué tal?","Как дела?"],["Bien","Хорошо"],["Hasta luego","До встречи"]]
+  cheat: `<table><tr><td>одна вещь</td><td>¿Dónde está el / la…?</td></tr><tr><td>несколько</td><td>¿Dónde están los / las…?</td></tr><tr><td>есть ли</td><td>¿Hay un / una…?</td></tr><tr><td>я, ты, она</td><td>estoy, estás, está</td></tr><tr><td>мы, вы, они</td><td>estamos, estáis, están</td></tr><tr><td>дорога</td><td>derecha, izquierda, recto</td></tr></table>`
 };
 
 const DATA = { tr: TR, es: ES };
-const STEPS = ["Цель","Правило","Слова","Видео","Диалог","Упражнения","Мини-тест","Шпаргалка"];
+
+/* Урок это одна цепочка экранов */
+function buildPath(d) {
+  const path = [], sections = [];
+  const section = (name, items) => { sections.push({ name, at: path.length }); items.forEach(x => path.push({ ...x, sec: sections.length - 1 })); };
+  section("Что ты выучишь", [{ type: "goal" }]);
+  section("Слова", [{ type: "words" }]);
+  d.rules.forEach((r, i) => section(`Правило ${i + 1}. ${r.title}`, [{ type: "rule", r, i }, ...r.practice.map((p, n) => ({ type: "choose", item: p, label: `Практика к правилу ${i + 1} · ${n + 1} из ${r.practice.length}` }))]));
+  section("Диалог", [{ type: "dialog" }]);
+  section("Видео", [{ type: "video" }]);
+  section("Собери и скажи сама", [...d.builds.map((b, n) => ({ type: "build", b, label: `Собери фразу · ${n + 1} из ${d.builds.length}` })), ...d.speak.map((s, n) => ({ type: "speak", s, label: `Скажи вслух · ${n + 1} из ${d.speak.length}` }))]);
+  section("Проверка", d.test.map((t, n) => ({ type: "choose", item: t, test: true, label: `Проверка · вопрос ${n + 1} из ${d.test.length}` })));
+  section("Итог", [{ type: "end" }]);
+  return { path, sections };
+}
 
 function get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -209,9 +244,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const $ = id => document.getElementById(id);
 const screen = $("screen");
-let lang = get("lang", "tr"), tab = "today", step = null, sub = 0, score = 0, cardSet = "words", idx = 0, flipped = false;
+let lang = get("lang", "tr"), view = "home", pos = 0, answers = {}, orders = {}, role = false;
 const L = () => DATA[lang];
-const reached = () => get("reach-" + lang, 0);
+const P = () => buildPath(L());
 
 function speak(text) {
   try {
@@ -222,8 +257,9 @@ function speak(text) {
   } catch (e) {}
 }
 const sayBtn = t => `<button class="say" data-say="${esc(t)}" aria-label="Послушать: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>`;
-function wireSay() { screen.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say)); }
-const rows = list => list.map(w => `<div class="row"><div><b>${esc(w[0])}</b><br><span class="muted">${esc(w[1])}</span></div>${sayBtn(w[0])}</div>`).join("");
+function wireSay(root) { root.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say)); }
+const example = (ex, ru) => ex ? `<span class="ex">Пример: <b>${esc(ex)}</b><br><span class="muted">${esc(ru)}</span></span>` : "";
+const wordRows = list => list.map(w => `<div class="row"><div><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span>${example(w[2], w[3])}</div>${sayBtn(w[2])}</div>`).join("");
 
 /* ---------- конструктор ---------- */
 const VERBS = [["gelmek","gel",["пришла","пришёл","пришли"]],["almak","al",["взяла","взял","взяли"]],["okumak","oku",["читала","читал","читали"]],["görmek","gör",["увидела","увидел","увидели"]],["yapmak","yap",["сделала","сделал","сделали"]],["gitmek","git",["пошла","пошёл","пошли"]]];
@@ -240,7 +276,7 @@ function conjugate(v, s, neg) {
   return { root, no, past, end, word: base + past + end };
 }
 function builder(box) {
-  const chips = (name, list, on) => `<div class="chips">${list.map((x, i) => `<button class="chip" id="${name}-${i}" data-g="${name}" data-i="${i}" aria-pressed="${i === on}">${esc(x)}</button>`).join("")}</div>`;
+  const chips = (name, list, on) => `<div class="chips">${list.map((x, i) => `<button class="chip" data-g="${name}" data-i="${i}" aria-pressed="${i === on}">${esc(x)}</button>`).join("")}</div>`;
   const result = (word, ru, parts) => `<div class="word" aria-live="polite"><p class="big">${word}</p><p class="muted">${ru}</p></div>
     <div class="parts">${parts.map(p => `<div><b class="${p[2] ? "mark" : ""}">${p[0]}</b><small>${p[1]}</small></div>`).join("")}</div>
     <div style="display:flex;justify-content:center">${sayBtn(word)}</div>`;
@@ -248,153 +284,146 @@ function builder(box) {
     const c = conjugate(bv, bs, bn), form = VERBS[bv][2][bs === 2 ? 0 : bs > 2 ? 2 : 0];
     const parts = [[c.root, "действие", 0]];
     if (c.no) parts.push([c.no, "не", 1]);
-    parts.push([c.past, "уже было", 1]);
-    parts.push([c.end || "—", PERSONS[bs], 1]);
-    box.innerHTML = `<div class="small muted">Что делать</div>${chips("v", VERBS.map(v => v[0]), bv)}
-      <div class="small muted">Кто</div>${chips("s", PERSONS, bs)}
-      <div class="chips"><button class="chip" id="neg" aria-pressed="${bn}">Добавить «не»</button></div>
-      ${result(c.word, `${PERSONS[bs]} ${bn ? "не " : ""}${form}`, parts)}`;
+    parts.push([c.past, "уже было", 1], [c.end || "—", PERSONS[bs], 1]);
+    box.innerHTML = `<div class="small muted">Что делать</div>${chips("v", VERBS.map(v => v[0]), bv)}<div class="small muted">Кто</div>${chips("s", PERSONS, bs)}
+      <div class="chips"><button class="chip" data-neg aria-pressed="${bn}">Добавить «не»</button></div>${result(c.word, `${PERSONS[bs]} ${bn ? "не " : ""}${form}`, parts)}`;
   } else {
     const t = THINGS[bt], verb = t[2] ? "están" : "está";
-    box.innerHTML = `<div class="small muted">Что ищем</div>${chips("t", THINGS.map(x => x[0]), bt)}
-      ${result(`¿Dónde ${verb} ${t[0]}?`, `Где ${t[1]}?`, [["¿Dónde", "где", 0], [verb, "находится", 1], [t[0], t[2] ? "несколько" : "одна вещь", 0]])}`;
+    box.innerHTML = `<div class="small muted">Что ищем</div>${chips("t", THINGS.map(x => x[0]), bt)}${result(`¿Dónde ${verb} ${t[0]}?`, `Где ${t[1]}?`, [["¿Dónde", "где", 0], [verb, "находится", 1], [t[0], t[2] ? "несколько" : "одна вещь", 0]])}`;
   }
   box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (b.dataset.g === "v") bv = i; else if (b.dataset.g === "s") bs = i; else bt = i; builder(box); });
-  const n = box.querySelector("#neg"); if (n) n.onclick = () => { bn = !bn; builder(box); };
-  box.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+  const n = box.querySelector("[data-neg]"); if (n) n.onclick = () => { bn = !bn; builder(box); };
+  wireSay(box);
 }
 
-/* ---------- экраны ---------- */
-function go(t) { tab = t; step = null; idx = 0; flipped = false; render(); }
-function openStep(n) { tab = "lessons"; step = n; sub = 0; score = 0; if (n > reached()) set("reach-" + lang, n); render(); }
+/* ---------- каркас ---------- */
+function jump(n) { view = "lesson"; pos = n; role = false; set("pos-" + lang, n); if (n > get("far-" + lang, 0)) set("far-" + lang, n); render(); window.scrollTo(0, 0); }
+function show(v) { view = v; render(); window.scrollTo(0, 0); }
 function render() {
-  document.querySelectorAll("header button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
-  document.querySelectorAll("nav button").forEach(b => b.dataset.t === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  step !== null ? lessonStep() : ({ today, lessons, rules, cards })[tab]();
-  window.scrollTo(0, 0);
+  const top = $("top");
+  if (view === "home") {
+    top.innerHTML = `<div class="langs" role="group" aria-label="Язык"><button class="tool" id="l-tr" aria-pressed="${lang === "tr"}">Турецкий</button><button class="tool" id="l-es" aria-pressed="${lang === "es"}">Испанский</button></div>`;
+    ["tr", "es"].forEach(l => $("l-" + l).onclick = () => { lang = l; set("lang", l); answers = {}; orders = {}; show("home"); });
+  } else {
+    top.innerHTML = `<button class="tool" id="home">← Выйти</button><button class="tool" id="plan">${view === "plan" ? "Вернуться к уроку" : "План и шпаргалка"}</button>`;
+    $("home").onclick = () => show("home");
+    $("plan").onclick = () => show(view === "plan" ? "lesson" : "plan");
+  }
+  $("bar").hidden = view !== "lesson"; $("foot").hidden = view !== "lesson";
+  if (view === "home") home(); else if (view === "plan") plan(); else step();
 }
-function today() {
-  const r = reached(), done = get("done-" + lang, false);
-  screen.innerHTML = `<p class="muted">${L().hello}</p><h1>${esc(L().title)}</h1><p>${esc(L().goal)}</p>
-    <p class="muted small">${done ? "Урок 1 пройден. Можно повторить." : `Урок 1 · пройдено шагов: ${r} из ${STEPS.length}`}</p>
-    <button class="btn" id="cont">${done ? "Повторить урок" : r ? "Продолжить урок" : "Начать урок"}</button>
-    <a class="btn soft" href="${TEST_URL}">Проверить свой уровень</a>`;
-  $("cont").onclick = () => openStep(done ? 0 : r);
+function home() {
+  const d = L(), p = P(), at = get("pos-" + lang, 0), done = get("done-" + lang, false);
+  screen.innerHTML = `<p class="muted">${d.hello}</p><h1>Урок 1. ${esc(d.title)}</h1>
+    <button class="btn" id="start">${done ? "Пройти ещё раз" : at ? "Продолжить" : "Начать урок"}</button>
+    <h3>Как пройдёт урок</h3><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span></button></li>`).join("")}</ul>
+    <a class="btn soft" href="${TEST_URL}">Проверить свой уровень</a>
+    <h3>Следующие уроки (готовятся)</h3><p class="muted">${d.next.map((n, i) => `${i + 2}. ${esc(n)}`).join("<br>")}</p>`;
+  $("start").onclick = () => { if (done) { answers = {}; orders = {}; set("done-" + lang, false); jump(0); } else jump(Math.min(at, p.path.length - 1)); };
+  screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
 }
-function lessons() {
-  const r = reached(), done = get("done-" + lang, false);
-  const item = (n, name, extra, attr) => `<li><button ${attr}><span class="num">${n}</span><span class="name">${name}</span><span class="state">${extra}</span></button></li>`;
-  screen.innerHTML = `<h2>Урок 1. ${esc(L().title)}</h2>
-    <ul class="list">${STEPS.map((s, i) => item(i + 1, s, done || i < r ? "✓" : i === r ? "здесь" : "", `id="st-${i}"`)).join("")}</ul>
-    <h3>Следующие уроки</h3>
-    <ul class="list">${L().next.map((s, i) => item(i + 2, esc(s), "", "disabled")).join("")}</ul>
-    <p class="muted small" style="margin-top:.8rem">Уроки 2–8 ещё готовятся.</p>`;
-  STEPS.forEach((_, i) => $("st-" + i).onclick = () => openStep(i));
+function plan() {
+  const d = L(), p = P(), cur = p.path[pos].sec;
+  screen.innerHTML = `<h2>План урока</h2><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span><span class="state">${i === cur ? "ты здесь" : ""}</span></button></li>`).join("")}</ul>
+    <h3>Шпаргалка</h3>${d.cheat}<h3>Все слова урока</h3>${wordRows(d.words)}`;
+  screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
+  wireSay(screen);
 }
-function rules() {
-  screen.innerHTML = `<h1>${esc(L().title)}</h1>${L().rule}<h3>Попробуй сама</h3><div id="bld"></div><h3>Шпаргалка</h3>${L().cheat}`;
-  builder($("bld"));
-}
-function cards() {
-  const list = cardSet === "words" ? L().words : L().greet, p = list[idx % list.length];
-  screen.innerHTML = `<div class="chips"><button class="chip" id="cs-w" aria-pressed="${cardSet === "words"}">Слова урока</button><button class="chip" id="cs-g" aria-pressed="${cardSet === "greet"}">Приветствия</button></div>
-    <p class="muted small">${idx % list.length + 1} из ${list.length}</p>
-    <button class="flash" id="flip"><span class="big" style="display:block">${esc(p[0])}</span><span class="${flipped ? "" : "muted small"}">${flipped ? esc(p[1]) : "Вспомни перевод и нажми"}</span></button>
-    <button class="btn soft" data-say="${esc(p[0])}">Послушать</button><button class="btn" id="nx">Следующее слово</button>`;
-  $("cs-w").onclick = () => { cardSet = "words"; idx = 0; flipped = false; cards(); };
-  $("cs-g").onclick = () => { cardSet = "greet"; idx = 0; flipped = false; cards(); };
-  $("flip").onclick = () => { flipped = !flipped; cards(); };
-  $("nx").onclick = () => { idx++; flipped = false; cards(); };
-  wireSay();
-}
+function step() {
+  const d = L(), p = P(), s = p.path[pos], total = p.path.length;
+  $("bar").firstElementChild.style.width = ((pos + 1) / total * 100) + "%";
+  const prev = $("prev"), next = $("next");
+  prev.disabled = pos === 0; prev.onclick = () => jump(pos - 1);
+  next.disabled = false; next.textContent = "Дальше"; next.onclick = () => jump(pos + 1);
+  const over = `<p class="over">${esc(s.label || p.sections[s.sec].name)}</p>`;
+  const need = text => { next.disabled = true; next.textContent = text; };
 
-function shell(body, nextLabel) {
-  screen.innerHTML = `<button class="link" id="back">← Все шаги</button><p class="muted small">Урок 1 · шаг ${step + 1} из ${STEPS.length} · ${STEPS[step]}</p>${body}${nextLabel ? `<button class="btn" id="next">${nextLabel}</button>` : ""}`;
-  $("back").onclick = () => { step = null; render(); };
-  if (nextLabel) $("next").onclick = () => openStep(step + 1);
-  wireSay();
-}
-function lessonStep() {
-  const d = L();
-  if (step === 0) shell(`<h1>${esc(d.title)}</h1><p>${esc(d.goal)}</p><p class="muted">Восемь шагов: правило, слова, видео, диалог, упражнения, мини-тест и шпаргалка. Можно проходить частями.</p>`, "Начать");
-  else if (step === 1) { shell(`<h2>Правило</h2>${d.rule}<h3>Попробуй сама</h3><div id="bld"></div>`, "Понятно, к словам"); builder($("bld")); }
-  else if (step === 2) shell(`<h2>Слова урока</h2><p class="muted">Нажми на кружок, послушай и повтори вслух.</p>${rows(d.words)}`, "Дальше");
-  else if (step === 3) {
-    shell(`<h2>Видео</h2><p>Фраза урока: <b>${esc(d.phrase)}</b> ${esc(d.phraseRu)}</p><p class="muted small">Нажми на ролик, он откроется прямо здесь.</p>
-      ${d.videos.map((v, i) => `<div class="video"><div class="frame" id="fr-${i}"><button data-video="${v[0]}" data-n="${i}" aria-label="Включить: ${esc(v[1])}"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><span>▶ Смотреть</span></button></div>
-      <p style="margin:.6rem 0 0"><b>${esc(v[1])}</b><br><span class="muted small">${esc(v[2])}</span></p><a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noreferrer">Открыть в YouTube</a></div>`).join("")}`, "Дальше");
-    screen.querySelectorAll("[data-video]").forEach(b => b.onclick = () => {
-      screen.querySelectorAll(".frame iframe").forEach(f => f.src = f.src.replace("autoplay=1", "autoplay=0"));
-      $("fr-" + b.dataset.n).innerHTML = `<iframe src="https://www.youtube.com/embed/${b.dataset.video}?autoplay=1&playsinline=1&rel=0" title="Видео урока" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    });
-  }
-  else if (step === 4) {
-    shell(`<h2>Диалог</h2><p class="muted">Сначала прочитай и послушай. Потом включи «Моя роль» и вспомни свои реплики сама.</p><div class="chips"><button class="chip" id="role" aria-pressed="${sub === 1}">Моя роль</button></div>
-      ${d.dialog.map((x, i) => `<div class="talk ${i % 2 ? "me" : ""}"><button data-line="${i}"><b>${sub === 1 && i % 2 ? "Скажи сама и нажми" : esc(x[0])}</b><br><span class="muted small">${esc(x[1])}</span></button></div>`).join("")}`, "К упражнениям");
-    $("role").onclick = () => { sub = sub ? 0 : 1; lessonStep(); };
-    screen.querySelectorAll("[data-line]").forEach(b => b.onclick = () => { const x = d.dialog[b.dataset.line]; b.querySelector("b").textContent = x[0]; speak(x[0]); });
-  }
-  else if (step === 5) exercise();
-  else if (step === 6) quiz();
+  if (s.type === "goal") {
+    screen.innerHTML = `${over}<h2>${esc(d.title)}</h2><p>После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}<p class="muted gap">Дорога такая: слова → правило по частям с практикой → диалог → видео → свои фразы → проверка.</p>`;
+    next.textContent = "К словам";
+  } else if (s.type === "words") {
+    screen.innerHTML = `${over}<h2>Слова урока</h2><p class="muted">Прочитай слово и пример. Нажми на кружок, послушай и повтори.</p>${wordRows(d.words)}`;
+    next.textContent = "К правилу";
+  } else if (s.type === "rule") {
+    screen.innerHTML = `<p class="over">Правило ${s.i + 1} из ${d.rules.length}</p><h2>${esc(s.r.title)}</h2>${s.r.html}${s.r.builder ? `<h3>Попробуй сама</h3><div id="bld"></div>` : ""}`;
+    if (s.r.builder) builder($("bld"));
+    next.textContent = "Закрепить на практике";
+  } else if (s.type === "choose") choose(s, over, need);
+  else if (s.type === "build") build(s, over, need);
+  else if (s.type === "speak") {
+    screen.innerHTML = `${over}<p class="muted">Скажи это вслух на изучаемом языке, потом проверь себя.</p><p class="big">${esc(s.s[0])}</p><div id="ans" hidden><p class="big mark">${esc(s.s[1])}</p>${sayBtn(s.s[1])}</div><button class="btn soft gap" id="show">Показать ответ</button>`;
+    $("show").onclick = () => { $("ans").hidden = false; $("show").hidden = true; speak(s.s[1]); };
+  } else if (s.type === "dialog") dialog(over);
+  else if (s.type === "video") video(over);
   else {
+    const tests = p.path.map((x, i) => [x, i]).filter(x => x[0].test);
+    const answered = tests.filter(x => answers[lang + x[1]] !== undefined).length;
+    const right = tests.filter(x => answers[lang + x[1]] === x[0].item.o[0][0]).length;
     set("done-" + lang, true);
-    shell(`<h2>Шпаргалка</h2>${d.cheat}<p>Урок пройден.</p><p class="muted small">Шпаргалка всегда лежит во вкладке «Правила».</p><button class="btn" id="home">На главную</button>`);
-    $("home").onclick = () => go("today");
+    screen.innerHTML = `${over}<h2>Урок пройден</h2>${answered ? `<p class="big">${right} из ${tests.length} в проверке</p><p>${right === tests.length ? "Всё верно. Отличная работа." : "Посмотри шпаргалку и вернись к вопросам, где ошиблась."}</p>` : ""}<h3>Шпаргалка</h3>${d.cheat}`;
+    next.textContent = "На главную"; next.onclick = () => { set("pos-" + lang, 0); show("home"); };
+  }
+  wireSay(screen);
+}
+function choose(s, over, need) {
+  const key = lang + pos, item = s.item, right = item.o[0][0];
+  const order = orders[key] || (orders[key] = shuffle(item.o));
+  const chosen = answers[key];
+  if (chosen === undefined) {
+    screen.innerHTML = `${over}<p class="big">${esc(item.q)}</p><div class="opts">${order.map((o, i) => `<button class="opt" data-o="${i}">${esc(o[0])}</button>`).join("")}</div>`;
+    need("Выбери ответ");
+    screen.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { answers[key] = order[+b.dataset.o][0]; step(); window.scrollTo(0, 0); });
+  } else {
+    const ok = chosen === right;
+    screen.innerHTML = `${over}<p class="big">${esc(item.q)}</p><p class="verdict ${ok ? "ok" : "no"}" role="status">${ok ? "Верно!" : "Не совсем. Правильный ответ: " + esc(right)}</p><p class="muted small">Вот где используется каждый вариант:</p>
+      <div class="ans">${order.map(o => { const good = o[0] === right, mine = o[0] === chosen; return `<div class="row"><div><span class="tag ${good ? "ok" : "no"}">${good ? "✓ подходит здесь" : "✗ здесь не подходит"}${mine ? " · твой ответ" : ""}</span><b class="v">${esc(o[0])}</b><br>${esc(o[1])}${example(o[2], o[3])}</div>${o[2] ? sayBtn(o[2]) : ""}</div>`; }).join("")}</div>`;
+    wireSay(screen);
   }
 }
-function choose(item, count, onNext) {
-  const opts = shuffle([item.a, ...item.o]);
-  shell(`<p class="muted small">${count}</p><p class="big">${esc(item.q)}</p><div class="opts">${opts.map((o, i) => `<button class="opt" id="o-${i}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="go" hidden>Дальше</button>`);
-  screen.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    const ok = b.dataset.v === item.a;
-    screen.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.v === item.a) x.classList.add("right"); });
-    if (!ok) b.classList.add("wrong"); else score++;
-    $("fb").textContent = (ok ? "Верно. " : `Правильно: ${item.a}. `) + (item.why || "");
-    $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("go").hidden = false;
-  });
-  $("go").onclick = onNext;
-}
-function exercise() {
-  const d = L(), n = d.ex.length, total = n + d.speak.length;
-  const nextSub = () => { sub++; exercise(); window.scrollTo(0, 0); };
-  if (sub < n && d.ex[sub].q) choose(d.ex[sub], `Задание ${sub + 1} из ${total}`, nextSub);
-  else if (sub < n) {
-    const e = d.ex[sub], pool = shuffle([...e.a, ...e.extra]); let picked = [];
-    shell(`<p class="muted small">Задание ${sub + 1} из ${total} · собери фразу</p><p class="big">${esc(e.build)}</p><div class="slot" id="slot"></div><div class="chips" id="pool"></div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="chk">Проверить</button><button class="btn" id="go" hidden>Дальше</button>`);
+function build(s, over, need) {
+  const d = L(), key = lang + pos, b = s.b;
+  const pool = orders[key] || (orders[key] = shuffle([...b.a, ...b.extra]));
+  let picked = [];
+  if (answers[key] === undefined) {
+    screen.innerHTML = `${over}<p class="big">${esc(b.ru)}</p><div class="slot" id="slot"></div><div class="chips" id="pool"></div><button class="btn soft gap" id="chk">Проверить</button><p class="verdict no" id="warn" role="status"></p>`;
+    need("Собери фразу");
     const draw = () => {
       $("slot").innerHTML = picked.map((p, i) => `<button class="chip" data-out="${i}">${esc(pool[p])}</button>`).join("");
       $("pool").innerHTML = pool.map((w, i) => `<button class="chip" data-in="${i}" ${picked.includes(i) ? "disabled" : ""}>${esc(w)}</button>`).join("");
-      screen.querySelectorAll("[data-in]").forEach(b => b.onclick = () => { picked.push(+b.dataset.in); draw(); });
-      screen.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { picked.splice(+b.dataset.out, 1); draw(); });
+      screen.querySelectorAll("[data-in]").forEach(x => x.onclick = () => { picked.push(+x.dataset.in); draw(); });
+      screen.querySelectorAll("[data-out]").forEach(x => x.onclick = () => { picked.splice(+x.dataset.out, 1); draw(); });
     };
     draw();
     $("chk").onclick = () => {
-      if (!picked.length) { $("fb").textContent = "Сначала нажми на слова снизу."; $("fb").className = "fb no"; return; }
-      const ok = picked.map(p => pool[p]).join(" ") === e.a.join(" ");
-      $("fb").textContent = ok ? "Верно." : "Правильно: " + e.a.join(" ");
-      $("fb").className = "fb " + (ok ? "ok" : "no");
-      $("chk").hidden = true; $("go").hidden = false; speak(e.a.join(" "));
+      if (!picked.length) { $("warn").textContent = "Сначала нажми на слова."; return; }
+      answers[key] = picked.map(p => pool[p]).join(" "); speak(b.a.join(" ")); step(); window.scrollTo(0, 0);
     };
-    $("go").onclick = nextSub;
   } else {
-    const s = d.speak[sub - n], last = sub === total - 1;
-    shell(`<p class="muted small">Задание ${sub + 1} из ${total} · скажи вслух</p><p class="big">${esc(s[0])}</p><p class="big mark" id="ans" hidden>${esc(s[1])}</p><button class="btn soft" id="show">Показать ответ</button><button class="btn" id="go">${last ? "К мини-тесту" : "Дальше"}</button>`);
-    $("show").onclick = () => { $("ans").hidden = false; speak(s[1].replace("Например: ", "")); };
-    $("go").onclick = last ? () => openStep(6) : nextSub;
+    const full = b.a.join(" "), ok = answers[key] === full;
+    const uniq = [...new Set([...b.a, ...b.extra])];
+    screen.innerHTML = `${over}<p class="big">${esc(b.ru)}</p><p class="verdict ${ok ? "ok" : "no"}" role="status">${ok ? "Верно!" : "Не совсем. Ты собрала: " + esc(answers[key])}</p><div class="row"><div><b>${esc(full)}</b></div>${sayBtn(full)}</div><p class="muted small gap">Каждое слово и где оно используется:</p>
+      <div class="ans">${uniq.map(w => { const info = d.parts[w], good = b.a.includes(w); return `<div class="row"><div><span class="tag ${good ? "ok" : "no"}">${good ? "✓ нужно здесь" : "✗ лишнее здесь"}</span><b class="v">${esc(w)}</b><br>${esc(info[0])}${example(info[1], info[2])}</div>${info[1] ? sayBtn(info[1]) : ""}</div>`; }).join("")}</div><button class="btn soft gap" id="redo">Собрать ещё раз</button>`;
+    $("redo").onclick = () => { delete answers[key]; step(); window.scrollTo(0, 0); };
+    wireSay(screen);
   }
 }
-function quiz() {
+function dialog(over) {
   const d = L();
-  if (sub < d.test.length) choose(d.test[sub], `Вопрос ${sub + 1} из ${d.test.length}`, () => { sub++; quiz(); window.scrollTo(0, 0); });
-  else {
-    shell(`<h2>${score} из ${d.test.length}</h2><p>${score === d.test.length ? "Всё верно. Отличная работа." : score >= 3 ? "Хорошо. Загляни в шпаргалку и закрепи." : "Перечитай правило и попробуй ещё раз. Так и должно быть в начале."}</p><button class="btn soft" id="again">Пройти ещё раз</button>`, "К шпаргалке");
-    $("again").onclick = () => openStep(6);
-  }
+  screen.innerHTML = `${over}<h2>Диалог</h2><p class="muted">Прочитай и послушай. Потом включи «Моя роль» и вспомни свои реплики сама.</p><div class="chips"><button class="chip" id="role" aria-pressed="${role}">Моя роль</button></div>
+    ${d.dialog.map((x, i) => `<div class="talk ${i % 2 ? "me" : ""}"><button data-line="${i}"><b>${role && i % 2 ? "Скажи сама и нажми" : esc(x[0])}</b><br><span class="muted small">${esc(x[1])}</span></button></div>`).join("")}`;
+  $("role").onclick = () => { role = !role; dialog(over); };
+  screen.querySelectorAll("[data-line]").forEach(b => b.onclick = () => { const x = d.dialog[b.dataset.line]; b.querySelector("b").textContent = x[0]; speak(x[0]); });
 }
-
-document.querySelectorAll("header button").forEach(b => b.onclick = () => { lang = b.dataset.l; set("lang", lang); step = null; idx = 0; flipped = false; render(); });
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
+function video(over) {
+  const d = L();
+  screen.innerHTML = `${over}<h2>Видео</h2><p>Послушай, как это звучит. Нажми на ролик, он откроется прямо здесь.</p>
+    ${d.videos.map((v, i) => `<div class="video"><div class="frame" id="fr-${i}"><button data-video="${v[0]}" data-n="${i}" aria-label="Включить: ${esc(v[1])}"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><span>▶ Смотреть</span></button></div>
+    <p style="margin:.6rem 0 0"><b>${esc(v[1])}</b><br><span class="muted small">${esc(v[2])}</span></p><a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noreferrer">Открыть в YouTube</a></div>`).join("")}`;
+  screen.querySelectorAll("[data-video]").forEach(b => b.onclick = () => {
+    screen.querySelectorAll(".frame iframe").forEach(f => f.src = f.src.replace("autoplay=1", "autoplay=0"));
+    $("fr-" + b.dataset.n).innerHTML = `<iframe src="https://www.youtube.com/embed/${b.dataset.video}?autoplay=1&playsinline=1&rel=0" title="Видео урока" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  });
+}
 render();
 </script>
 
