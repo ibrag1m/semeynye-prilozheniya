@@ -101,7 +101,16 @@ td { padding: .55rem .4rem .55rem 0; border-bottom: 1px solid var(--line); verti
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
 .frame span { position: relative; background: #fff; color: #111; font: 600 1rem "Inter", system-ui, sans-serif; padding: .6rem 1.1rem; border-radius: 4px; }
 .video a { color: var(--muted); font-size: .9rem; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.inp { display: block; width: 100%; font: 500 1.3rem "Inter", system-ui, sans-serif; padding: .75rem .85rem; border: 1px solid var(--fg); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.letters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 0; }
+.letters button { font: 600 1.15rem "Inter", system-ui, sans-serif; min-width: 2.7rem; height: 2.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--fg); cursor: pointer; }
+.sent { display: flex; flex-wrap: wrap; gap: .5rem .7rem; margin: 1.2rem 0; }
+.sent button, .sent span { font: 600 1.4rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px dashed var(--line); padding: .2rem .1rem; color: var(--fg); cursor: pointer; }
+.sent .badw { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
+.sent .mine { color: var(--accent); border-color: var(--accent); }
+.lessons .ex-n { font-size: .8rem; }
+.score { font-size: 3rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin: 1rem 0 .3rem; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -110,7 +119,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 <main><div class="inner" id="screen"></div></main>
 <footer id="foot" hidden><div class="inner"><button class="btn soft" id="prev">Назад</button><button class="btn" id="next">Дальше</button></div></footer>
 
-<script src="lessons.js?v=1f633cf5"></script>
+<script src="lessons.js?v=21a5ea7d"></script>
 <script>
 const TEST_URL = "../test/";
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>`;
@@ -180,7 +189,59 @@ function builder(box) {
   wireSay(box);
 }
 
+/* ---------- ввод ответа ---------- */
+const LETTERS = { tr: ["ç","ş","ğ","ı","İ","ö","ü"], es: ["á","é","í","ó","ú","ñ","ü","¿","¡"] };
+const FOLD = { "ı":"i","ş":"s","ç":"c","ğ":"g","ö":"o","ü":"u","á":"a","é":"e","í":"i","ó":"o","ú":"u","ñ":"n" };
+const clean = s => String(s).replace(/İ/g, "i").replace(/I/g, lang === "tr" ? "ı" : "i").toLowerCase().replace(/[¿?¡!.,;:«»"“”]/g, " ").replace(/\s+/g, " ").trim();
+const loose = s => clean(s).replace(/[ışçğöüáéíóúñ]/g, c => FOLD[c]);
+function grade(input, accepted) {
+  if (input === "__self") return "ok";
+  if (accepted.some(a => clean(a) === clean(input))) return "ok";
+  if (accepted.some(a => loose(a) === loose(input))) return "almost";
+  return "no";
+}
+function isRight(s, ans) {
+  if (ans === undefined) return false;
+  if (s.type === "choose") return ans === s.item.o[0][0];
+  if (s.type === "write") return grade(ans, s.item.a) !== "no";
+  if (s.type === "err") return ans === s.e.bad;
+  return false;
+}
+const lang2 = () => lang === "tr" ? "турецки" : "испански";
+function lessonNo(i) { return C().lessons.slice(0, i + 1).filter(l => !l.exam).length; }
+const lessonName = () => LES().exam ? LES().title.split(":")[0] : `Урок ${lessonNo(li)}`;
+
 /* ---------- урок как цепочка экранов ---------- */
+function fillsOf(r) {
+  return r.practice.filter(p => !p.listen && p.q.includes("___")).map(p => ({ q: p.q, a: [p.o[0][0]], ex: p.o[0][2], exRu: p.o[0][3], why: p.o[0][1], hint: p.hint, fill: true }));
+}
+function wordWrites(words) {
+  return words.filter((w, i) => i % 3 === 1 && !w[0].includes(",")).slice(0, 4).map(w => ({
+    q: `Напиши по-${lang2()}: «${w[1]}»`, a: [w[0], w[0].replace(/^(el|la|los|las) /, "")], ex: w[2], exRu: w[3],
+    hint: "Первые буквы: " + w[0].split(" ").map((p, i, arr) => i < arr.length - 1 ? p : p.slice(0, 2) + "…").join(" ") }));
+}
+function transOf(t) { return { q: `Переведи на ${lang === "tr" ? "турецкий" : "испанский"}: «${t.ru}»`, a: t.a, ex: t.a[0], exRu: t.ru, hint: t.hint, trans: true }; }
+function buildExam(x) {
+  const path = [], sections = [];
+  const section = (name, items) => { sections.push({ name, at: path.length }); items.forEach(it => path.push({ ...it, sec: sections.length - 1 })); };
+  const noHint = o => ({ ...o, hint: null });
+  section("Начало", [{ type: "goal" }]);
+  x.from.forEach(i => {
+    const L = C().lessons[i], prac = L.rules.flatMap(r => r.practice);
+    const listens = prac.filter(p => p.listen).slice(0, 2);
+    const plain = prac.filter(p => !p.listen && !p.q.includes("___"));
+    const picks = [plain[0], plain[Math.floor(plain.length / 2)]].filter(Boolean);
+    const fills = L.rules.flatMap(fillsOf); const fl = [fills[1], fills[fills.length - 1]].filter(Boolean);
+    section(`Задания по уроку ${lessonNo(i)}`, [
+      ...listens.map(p => ({ type: "choose", item: noHint(p) })), ...picks.map(p => ({ type: "choose", item: noHint(p) })),
+      ...fl.map(f => ({ type: "write", item: noHint(f) })), ...L.errors.slice(0, 2).map(e => ({ type: "err", e, hint: null })),
+      ...L.translate.slice(-2).map(t => ({ type: "write", item: noHint(transOf(t)) }))]);
+  });
+  section("Итог", [{ type: "end" }]);
+  const tasks = path.filter(s => ["choose", "write", "err"].includes(s.type)).length;
+  path.forEach(s => { if (["choose", "write", "err"].includes(s.type)) s.label = `${x.title.split(":")[0]} · задание ${path.filter(z => ["choose", "write", "err"].includes(z.type)).indexOf(s) + 1} из ${tasks}`; });
+  return { path, sections, tasks };
+}
 function wordQuiz(words) {
   const n = words.length, out = [];
   for (const k of [0, 3, 6, 9, 12]) {
@@ -196,17 +257,23 @@ function buildPath(d) {
   const section = (name, items) => { sections.push({ name, at: path.length }); items.forEach(x => path.push({ ...x, sec: sections.length - 1 })); };
   section("Что ты выучишь", [{ type: "goal" }]);
   const wq = wordQuiz(d.words);
-  section("Слова", [{ type: "words" }, ...wq.map((q, n) => ({ type: "choose", item: q, label: `Слова: проверь себя · ${n + 1} из ${wq.length}` }))]);
-  d.rules.forEach((r, i) => section(`Правило ${i + 1}. ${r.title}`, [{ type: "rule", r, i }, ...r.practice.map((p, n) => ({ type: "choose", item: p, label: `Практика к правилу ${i + 1} · ${n + 1} из ${r.practice.length}` }))]));
+  const ww = wordWrites(d.words);
+  section("Слова", [{ type: "words" }, ...wq.map((q, n) => ({ type: "choose", item: q, label: `Слова: проверь себя · ${n + 1} из ${wq.length}` })), ...ww.map((w, n) => ({ type: "write", item: w, label: `Слова: напиши сама · ${n + 1} из ${ww.length}` }))]);
+  d.rules.forEach((r, i) => {
+    const f = fillsOf(r);
+    section(`Правило ${i + 1}. ${r.title}`, [{ type: "rule", r, i }, ...r.practice.map((p, n) => ({ type: "choose", item: p, label: `Практика к правилу ${i + 1} · ${n + 1} из ${r.practice.length}` })),
+      ...f.map((w, n) => ({ type: "write", item: w, label: `Правило ${i + 1}: впиши сама · ${n + 1} из ${f.length}` }))]);
+  });
   section("Диалог", [{ type: "dialog" }]);
   section("Видео", [{ type: "video" }]);
   section("Собери и скажи сама", [...d.builds.map((b, n) => ({ type: "build", b, label: `Собери фразу · ${n + 1} из ${d.builds.length}` })), ...d.speak.map((s, n) => ({ type: "speak", s, label: `Скажи вслух · ${n + 1} из ${d.speak.length}` }))]);
+  section("Найди ошибку и переведи", [...d.errors.map((e, n) => ({ type: "err", e, hint: `Перевод: ${e.ru}`, label: `Найди ошибку · ${n + 1} из ${d.errors.length}` })), ...d.translate.map((t, n) => ({ type: "write", item: transOf(t), label: `Переведи · ${n + 1} из ${d.translate.length}` }))]);
   section("Проверка", d.test.map((t, n) => ({ type: "choose", item: t, test: true, label: `Проверка · вопрос ${n + 1} из ${d.test.length}` })));
   section("Итог", [{ type: "end" }]);
-  return { path, sections, tasks: path.filter(x => ["choose", "build", "speak"].includes(x.type)).length };
+  return { path, sections, tasks: path.filter(x => ["choose", "build", "speak", "write", "err"].includes(x.type)).length };
 }
 let cache = {};
-const P = () => cache[lang + li] || (cache[lang + li] = buildPath(LES()));
+const P = () => cache[lang + li] || (cache[lang + li] = LES().exam ? buildExam(LES()) : buildPath(LES()));
 
 /* ---------- каркас ---------- */
 function go(v) { view = v; render(); window.scrollTo(0, 0); }
@@ -229,24 +296,31 @@ function render() {
   ({ course, intro, plan, lesson: step })[view]();
 }
 function course() {
-  const c = C(), ready = c.lessons.filter(l => !l.soon).length;
-  screen.innerHTML = `<p class="muted">${c.hello}</p><h1>${c.name}</h1><p class="muted">${c.level} · ${c.lessons.length} уроков, готово ${ready}</p>
+  const c = C(), les = c.lessons.filter(l => !l.exam), ready = les.filter(l => !l.soon).length;
+  screen.innerHTML = `<p class="muted">${c.hello}</p><h1>${c.name}</h1><p class="muted">${c.level} · ${les.length} уроков, готово ${ready}</p>
     <ul class="lessons">${c.lessons.map((l, i) => {
-      if (l.soon) return `<li><button disabled><span class="n">${i + 1}</span><b>${esc(l.title)}</b><span class="go"></span><span class="st">Готовится</span></button></li>`;
+      const num = l.exam ? `<span class="ex-n">Экз.</span>` : lessonNo(i);
+      if (l.soon) return `<li><button disabled><span class="n">${num}</span><b>${esc(l.title)}</b><span class="go"></span><span class="st">Готовится</span></button></li>`;
       const save = li, pl = (li = i, P()); li = save;
-      const at = get(`pos-${lang}-${i}`, 0), done = get(`done-${lang}-${i}`, false);
+      const at = get(`pos-${lang}-${i}`, 0), done = get(`done-${lang}-${i}`, false), best = get(`best-${lang}-${i}`, null);
       const pct = done ? 100 : Math.round(at / (pl.path.length - 1) * 100);
-      const st = done ? "Пройден" : at ? `Начат · ${pct}%` : `${pl.tasks} заданий`;
-      return `<li class="${done ? "fin" : at ? "cur" : ""}"><button data-les="${i}"><span class="n">${done ? "✓" : i + 1}</span><b>${esc(l.title)}</b><span class="go">›</span><span class="st">${st}${at && !done ? `<span class="mini"><i style="width:${pct}%"></i></span>` : ""}</span></button></li>`;
+      const st = l.exam ? (best !== null ? `Лучший результат: ${best} из 100` : `${pl.tasks} заданий · 100 баллов`) + (at ? ` · начат ${pct}%` : "")
+        : done ? "Пройден" : at ? `Начат · ${pct}%` : `${pl.tasks} заданий`;
+      return `<li class="${done ? "fin" : at ? "cur" : ""}"><button data-les="${i}"><span class="n">${done ? "✓" : num}</span><b>${esc(l.title)}</b><span class="go">›</span><span class="st">${st}${at && !done ? `<span class="mini"><i style="width:${pct}%"></i></span>` : ""}</span></button></li>`;
     }).join("")}</ul>
     <a class="btn soft gap" href="${TEST_URL}">Проверить свой уровень</a>`;
   screen.querySelectorAll("[data-les]").forEach(b => b.onclick = () => openLesson(+b.dataset.les));
 }
 function intro() {
   const d = LES(), p = P(), at = get(key("pos"), 0), done = get(key("done"), false);
-  screen.innerHTML = `<p class="over">Урок ${li + 1} из ${C().lessons.length}</p><h1>${esc(d.title)}</h1>
-    <div class="facts"><span>${p.tasks} заданий</span><span>${d.words.length} слов</span><span>около ${Math.round(p.path.length * 1.2 / 5) * 5} минут</span></div>
-    <p>После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}
+  const head = d.exam
+    ? `<p class="over">Экзамен</p><h1>${esc(d.title)}</h1><div class="facts"><span>${p.tasks} заданий</span><span>100 баллов</span><span>без подсказок</span></div>
+       <p>Задания из пройденных уроков: на слух, выбрать ответ, вписать самой, найти ошибку и перевести с русского. Каждое задание — 5 баллов.</p>
+       ${get(key("best"), null) !== null ? `<p class="muted">Лучший результат: ${get(key("best"), 0)} из 100</p>` : ""}`
+    : `<p class="over">Урок ${lessonNo(li)} из ${C().lessons.filter(l => !l.exam).length}</p><h1>${esc(d.title)}</h1>
+       <div class="facts"><span>${p.tasks} заданий</span><span>${d.words.length} слов</span><span>около ${Math.round(p.path.length * 1.2 / 5) * 5} минут</span></div>
+       <p>После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}`;
+  screen.innerHTML = `${head}
     <button class="btn gap" id="start">${done ? "Пройти ещё раз" : at ? "Продолжить с места, где остановилась" : "Начать урок"}</button>
     ${at && !done ? `<button class="btn soft" id="restart">Начать сначала</button>` : ""}
     <h3>Из чего состоит урок</h3><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span></button></li>`).join("")}</ul>`;
@@ -256,8 +330,8 @@ function intro() {
 }
 function plan() {
   const d = LES(), p = P(), cur = p.path[pos].sec;
-  screen.innerHTML = `<h2>Урок ${li + 1}. ${esc(d.title)}</h2><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span><span class="state">${i === cur ? "ты здесь" : ""}</span></button></li>`).join("")}</ul>
-    <h3>Шпаргалка</h3>${d.cheat}<h3>Все слова урока</h3>${wordRows(d.words)}`;
+  screen.innerHTML = `<h2>${d.exam ? "" : `Урок ${lessonNo(li)}. `}${esc(d.title)}</h2><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span><span class="state">${i === cur ? "ты здесь" : ""}</span></button></li>`).join("")}</ul>
+    ${d.exam ? d.from.map(i => `<h3>Шпаргалка урока ${lessonNo(i)}</h3>${C().lessons[i].cheat}`).join("") : `<h3>Шпаргалка</h3>${d.cheat}<h3>Все слова урока</h3>${wordRows(d.words)}`}`;
   screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
   wireSay(screen);
 }
@@ -267,17 +341,35 @@ function step() {
   const prev = $("prev"), next = $("next");
   prev.disabled = pos === 0; prev.onclick = () => jump(pos - 1);
   next.disabled = false; next.textContent = "Дальше"; next.onclick = () => jump(pos + 1);
-  const over = `<p class="over">Урок ${li + 1} · ${esc(s.label || p.sections[s.sec].name)}</p>`;
+  const over = `<p class="over">${d.exam ? "" : lessonName() + " · "}${esc(s.label || p.sections[s.sec].name)}</p>`;
   const need = text => { next.disabled = true; next.textContent = text; };
 
-  if (s.type === "goal") {
+  if (s.type === "goal" && d.exam) {
+    screen.innerHTML = `${over}<h2>${esc(d.title)}</h2><p>${p.tasks} заданий по 5 баллов. Подсказок нет, но после каждого ответа видно, верно или нет.</p><p class="muted">Не торопись: время не ограничено. Прогресс сохраняется, можно выйти и вернуться.</p>`;
+    next.textContent = "Начать экзамен";
+  } else if (s.type === "end" && d.exam) {
+    const tasks = p.path.filter(x => ["choose", "write", "err"].includes(x.type));
+    const right = p.path.filter((x, i) => isRight(x, answers[i])).length;
+    const pts = Math.round(right / tasks.length * 100);
+    set(key("best"), Math.max(pts, get(key("best"), 0))); set(key("pos"), 0);
+    const wrong = p.path.map((x, i) => [x, i]).filter(([x, i]) => ["choose", "write", "err"].includes(x.type) && !isRight(x, answers[i]));
+    screen.innerHTML = `${over}<h2>Результат</h2><p class="score">${pts}</p><p class="muted">баллов из 100 · верно ${right} из ${tasks.length}</p>
+      <p>${pts >= 85 ? "Отлично! Можно идти дальше." : pts >= 60 ? "Хорошо. Повтори задания с ошибками и шпаргалки." : "Стоит повторить уроки и пройти экзамен ещё раз."}</p>
+      ${wrong.length ? `<h3>Где были ошибки</h3><ul class="list">${wrong.map(([x, i]) => `<li><button data-at="${i}"><span class="name">${esc(x.item ? x.item.q : x.e.s)}</span><span class="state">открыть</span></button></li>`).join("")}</ul>` : ""}
+      <button class="btn soft gap" id="again">Пройти экзамен заново</button>`;
+    screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
+    $("again").onclick = () => { answers = {}; orders = {}; jump(0); };
+    next.textContent = "Все уроки"; next.onclick = () => go("course");
+  } else if (s.type === "write") write(s, over, need);
+  else if (s.type === "err") errfind(s, over, need);
+  else if (s.type === "goal") {
     screen.innerHTML = `${over}<h2>${esc(d.title)}</h2><p>После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}
-      <p class="muted gap">Порядок такой: слова → правило по частям, после каждой части практика → диалог → видео → свои фразы → проверка. К каждому заданию есть подсказка, она спрятана под кнопкой.</p>`;
+      <p class="muted gap">Порядок такой: слова → правило по частям, после каждой части практика → диалог → видео → свои фразы → найди ошибку и переведи → проверка. Где нужно, ответ пишешь сама. К каждому заданию есть подсказка, она спрятана под кнопкой.</p>`;
     next.textContent = "К словам";
   } else if (s.type === "words") {
     screen.innerHTML = `${over}<h2>Слова урока</h2><p class="muted">Прочитай слово и пример. Нажми на кружок, послушай и повтори вслух. Дальше будет короткая проверка.</p>${wordRows(d.words)}`;
   } else if (s.type === "rule") {
-    screen.innerHTML = `<p class="over">Урок ${li + 1} · правило ${s.i + 1} из ${d.rules.length}</p><h2>${esc(s.r.title)}</h2>${s.r.html}${s.r.builder ? `<h3>Попробуй сама</h3><div id="bld"></div>` : ""}`;
+    screen.innerHTML = `<p class="over">${lessonName()} · правило ${s.i + 1} из ${d.rules.length}</p><h2>${esc(s.r.title)}</h2>${s.r.html}${s.r.builder ? `<h3>Попробуй сама</h3><div id="bld"></div>` : ""}`;
     if (s.r.builder) builder($("bld"));
     next.textContent = "Закрепить на практике";
   } else if (s.type === "choose") choose(s, over, need);
@@ -293,11 +385,55 @@ function step() {
     const right = tests.filter(x => answers[x[1]] === x[0].item.o[0][0]).length;
     set(key("done"), true); set(key("pos"), 0);
     const nextLes = C().lessons[li + 1];
-    screen.innerHTML = `${over}<h2>Урок ${li + 1} пройден</h2>${answered ? `<p class="big">${right} из ${tests.length} в проверке</p><p>${right === tests.length ? "Всё верно. Отличная работа." : "Посмотри шпаргалку и вернись к вопросам, где ошиблась."}</p>` : ""}<h3>Шпаргалка</h3>${d.cheat}`;
-    if (nextLes && !nextLes.soon) { next.textContent = `К уроку ${li + 2}`; next.onclick = () => openLesson(li + 1); }
+    screen.innerHTML = `${over}<h2>${lessonName()} пройден</h2>${answered ? `<p class="big">${right} из ${tests.length} в проверке</p><p>${right === tests.length ? "Всё верно. Отличная работа." : "Посмотри шпаргалку и вернись к вопросам, где ошиблась."}</p>` : ""}<h3>Шпаргалка</h3>${d.cheat}`;
+    if (nextLes && !nextLes.soon) { next.textContent = nextLes.exam ? "К экзамену" : `К уроку ${lessonNo(li + 1)}`; next.onclick = () => openLesson(li + 1); }
     else { next.textContent = "Все уроки"; next.onclick = () => go("course"); }
   }
   wireSay(screen); wireHint(screen);
+}
+function write(s, over, need) {
+  const it = s.item, got = answers[pos];
+  const head = `${over}<p class="big">${esc(it.q)}</p>`;
+  if (got === undefined) {
+    screen.innerHTML = `${head}<input class="inp" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${it.fill ? "впиши пропущенную часть" : "напиши здесь"}" aria-label="Твой ответ">
+      <div class="letters">${LETTERS[lang].map(c => `<button data-ch="${c}" aria-label="Буква ${c}">${c}</button>`).join("")}</div>
+      <p class="muted small" style="margin-top:.5rem">Особые буквы можно не ставить: ответ засчитается, а мы покажем, как правильно.</p>
+      ${hintBlock(it.hint)}<button class="btn soft gap" id="chk">Проверить</button><p class="verdict no" id="warn" role="status"></p>`;
+    need("Напиши ответ");
+    const inp = $("inp");
+    screen.querySelectorAll("[data-ch]").forEach(b => {
+      b.onpointerdown = e => e.preventDefault();
+      b.onclick = () => { const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + b.dataset.ch + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + 1, a + 1); };
+    });
+    const go = () => { if (!inp.value.trim()) { $("warn").textContent = "Сначала напиши ответ."; return; } answers[pos] = inp.value.trim(); step(); window.scrollTo(0, 0); };
+    $("chk").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+  } else {
+    const g = grade(got, it.a);
+    const model = it.fill ? it.q.replace("___", it.a[0]).replace(/\s*\([^)]*\)\s*$/, "") : it.a[0];
+    const verdict = g === "ok" ? "Верно!" : g === "almost" ? `Почти! Проверь буквы: правильно «${it.a[0]}»` : `Не совсем. Правильно: «${it.a[0]}»`;
+    screen.innerHTML = `${head}${got !== "__self" ? `<p class="muted">Твой ответ: <b>${esc(got)}</b></p>` : ""}<p class="verdict ${g === "no" ? "no" : "ok"}" role="status">${verdict}</p>
+      <div class="ans"><div class="row"><div><span class="tag ok">Как правильно</span><b class="v">${esc(model)}</b>${it.why ? `<br>${esc(it.why)}` : ""}${it.trans ? "" : example(it.ex, it.exRu)}</div>${sayBtn(it.ex)}</div>
+      ${it.a.length > 1 && it.trans ? `<div class="row"><div><span class="tag ok">Можно и так</span>${it.a.slice(1).map(esc).join("<br>")}</div></div>` : ""}</div>
+      ${g === "no" && it.trans ? `<button class="btn soft gap" id="self">Мой вариант тоже верный</button>` : ""}
+      <button class="btn soft ${g === "no" && it.trans ? "" : "gap"}" id="redo">Написать ещё раз</button>`;
+    if ($("self")) $("self").onclick = () => { answers[pos] = "__self"; step(); };
+    $("redo").onclick = () => { delete answers[pos]; step(); window.scrollTo(0, 0); };
+  }
+}
+function errfind(s, over, need) {
+  const e = s.e, words = e.s.split(" "), got = answers[pos];
+  if (got === undefined) {
+    screen.innerHTML = `${over}<p class="muted">В предложении одна ошибка. Нажми на неверное слово.</p><div class="sent">${words.map((w, i) => `<button data-w="${i}">${esc(w)}</button>`).join("")}</div>${hintBlock(s.hint)}`;
+    need("Найди ошибку");
+    screen.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { answers[pos] = words[+b.dataset.w]; step(); window.scrollTo(0, 0); });
+  } else {
+    const ok = got === e.bad, bare = w => w.replace(/[.,!?¿¡]/g, "");
+    screen.innerHTML = `${over}<div class="sent">${words.map(w => `<span class="${w === e.bad ? "badw" : w === got ? "mine" : ""}">${esc(w)}</span>`).join("")}</div>
+      <p class="verdict ${ok ? "ok" : "no"}" role="status">${ok ? `Верно! Ошибка в слове «${esc(bare(e.bad))}»` : `Не совсем. Ошибка в слове «${esc(bare(e.bad))}», а ты выбрала «${esc(bare(got))}»`}</p>
+      <div class="ans"><div class="row"><div><span class="tag ok">Как правильно</span><b class="v">${esc(e.correct)}</b><br>${esc(e.why)}<span class="ex muted">${esc(e.ru)}</span></div>${sayBtn(e.correct)}</div></div>
+      <button class="btn soft gap" id="redo">Попробовать ещё раз</button>`;
+    $("redo").onclick = () => { delete answers[pos]; step(); window.scrollTo(0, 0); };
+  }
 }
 function choose(s, over, need) {
   const item = s.item, right = item.o[0][0];
