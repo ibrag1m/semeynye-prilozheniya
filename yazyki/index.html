@@ -16,110 +16,126 @@ body { margin: 0; min-height: 100vh; }
 [hidden] { display: none !important; }
 </style>
 <title>Мамины языки</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{document.documentElement.setAttribute("data-theme",JSON.parse(localStorage.getItem("theme")||'"dark"'))}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <style>
-/* Layout: course list → lesson intro → one linear lesson with Back / Next */
-:root { --bg: #ffffff; --fg: #111111; --muted: #6b6b6b; --line: #e8e8e8; --soft: #f5f5f4; --accent: #d94100; --ok: #167a3c; --bad: #b3261e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f0f0f; --fg: #f2f2f2; --muted: #9c9c9c; --line: #2a2a2a; --soft: #1a1a1a; --accent: #ff7a3d; --ok: #5fd08f; --bad: #ff8a80; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #0f0f0f; --fg: #f2f2f2; --muted: #9c9c9c; --line: #2a2a2a; --soft: #1a1a1a; --accent: #ff7a3d; --ok: #5fd08f; --bad: #ff8a80; color-scheme: dark; }
+/* Layout: calm pine-and-gold — one thing per screen, thin progress line, one main button at the bottom */
+:root { --bg: #f7f5ef; --fg: #14241e; --muted: #5d7166; --line: #e3ded2; --soft: #efeadf; --gold: #e6c36a; --gold-ink: #8a6a14; --on-gold: #14241e; --ok: #1f7a46; --bad: #b3261e; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0f1b17; --fg: #eef5f0; --muted: #8fa79b; --line: #22342c; --soft: #162620; --gold: #e6c36a; --gold-ink: #e6c36a; --on-gold: #10201a; --ok: #8fd6a8; --bad: #ff9a8f; color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { background: var(--bg); color: var(--fg); font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 18px; line-height: 1.6; }
-h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .6rem; }
-h2 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 1rem; }
-h3 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+body { background: var(--bg); color: var(--fg); font-family: "Manrope", "Segoe UI", system-ui, sans-serif; font-size: 18px; line-height: 1.6; transition: background .2s, color .2s; }
+h1 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .6rem; font-weight: 800; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 1rem; font-weight: 800; }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 .5rem; font-weight: 800; }
 p { margin: 0 0 .9rem; }
-.inner { max-width: 34rem; margin: 0 auto; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
-header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
-header .inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.2rem; }
-.langs { display: flex; gap: 1.5rem; }
-.tool { font: 600 .95rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: .7rem 0 .5rem; cursor: pointer; }
-.tool[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
-.bar { height: 3px; background: var(--line); } .bar i { display: block; height: 100%; background: var(--accent); }
+.inner { max-width: 34rem; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; transition: background .2s; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+#top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6rem; min-height: 3.4rem; }
+.tl { justify-self: start; } .tr { justify-self: end; display: flex; gap: .2rem; } .step { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.langs { display: flex; gap: 1.2rem; }
+.tool { font: 700 .95rem "Manrope", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: .55rem 0 .4rem; cursor: pointer; }
+.tool[aria-pressed="true"] { color: var(--fg); border-color: var(--gold); }
+.icon { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.icon:hover { background: var(--soft); color: var(--fg); }
+.icon svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+.bar { height: 3px; background: var(--line); margin: 0 max(20px, env(safe-area-inset-left, 0px)); border-radius: 2px; } .bar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; transition: width .25s; }
 main .inner { padding-block: 1.4rem 8rem; }
-.muted { color: var(--muted); } .small { font-size: .9rem; }
-.mark { color: var(--accent); font-weight: 600; }
-.over { color: var(--accent); font-size: .85rem; font-weight: 600; margin-bottom: .4rem; }
-.big { font-size: 1.6rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin: 1rem 0; overflow-wrap: anywhere; }
-.btn { font: 600 1rem "Inter", system-ui, sans-serif; display: block; width: 100%; border: 1px solid var(--fg); border-radius: 6px; padding: .9rem 1rem; background: var(--fg); color: var(--bg); cursor: pointer; text-align: center; text-decoration: none; }
-.btn.soft { background: transparent; color: var(--fg); border-color: var(--line); }
-.btn:disabled { opacity: .3; cursor: default; }
-.gap { margin-top: 1.5rem; } .gap + .btn { margin-top: .7rem; }
-footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
-footer .inner { display: grid; grid-template-columns: 1fr 2.2fr; gap: .7rem; padding-block: .8rem; }
-/* список уроков */
-.lessons { list-style: none; margin: 1.2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
-.lessons li { border-bottom: 1px solid var(--line); }
-.lessons button { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: .2rem .9rem; align-items: center; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 1rem 0; cursor: pointer; }
-.lessons button:disabled { cursor: default; color: var(--muted); }
-.lessons .n { grid-row: span 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-.lessons .cur .n { border-color: var(--accent); color: var(--accent); }
-.lessons .fin .n { background: var(--ok); border-color: var(--ok); color: var(--bg); }
-.lessons b { font-weight: 600; min-width: 0; }
-.lessons .st { grid-column: 2; font-size: .88rem; color: var(--muted); }
-.lessons .go { grid-row: span 2; grid-column: 3; color: var(--muted); }
-.mini { height: 3px; background: var(--line); margin-top: .3rem; } .mini i { display: block; height: 100%; background: var(--accent); }
+.muted { color: var(--muted); } .small { font-size: .88rem; }
+.mark { color: var(--gold-ink); font-weight: 800; }
+.over { color: var(--gold-ink); font-size: .85rem; font-weight: 700; margin-bottom: .4rem; }
+.big { font-size: 1.55rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; margin: .8rem 0 1.1rem; overflow-wrap: anywhere; }
+.lt { font-size: 1.2rem; font-weight: 800; margin: .1rem 0 .8rem; }
+.btn { font: 800 1.02rem "Manrope", system-ui, sans-serif; display: block; width: 100%; border: 0; border-radius: 14px; padding: .95rem 1rem; background: var(--gold); color: var(--on-gold); cursor: pointer; text-align: center; text-decoration: none; }
+.btn.soft { background: transparent; color: var(--gold-ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn:disabled { opacity: .35; cursor: default; }
+.gap { margin-top: 1.6rem; } .gap + .btn { margin-top: .7rem; }
+.link { display: block; width: 100%; background: none; border: 0; font: 600 .95rem "Manrope", system-ui, sans-serif; color: var(--muted); text-align: center; padding: .9rem 0 .2rem; cursor: pointer; text-decoration: none; }
+.line { height: 4px; background: var(--line); border-radius: 2px; margin: .4rem 0 .4rem; } .line i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; transition: background .2s; }
+footer .inner { display: grid; grid-template-columns: auto 1fr; gap: .6rem; padding-block: .7rem .9rem; align-items: center; }
+#prev { width: 3.2rem; height: 3.2rem; box-shadow: inset 0 0 0 1.5px var(--line); }
+#prev:disabled { opacity: .3; }
+/* курс */
+.units { margin-top: 1.2rem; border-top: 1px solid var(--line); }
+.unit { border-bottom: 1px solid var(--line); }
+.uhead { display: flex; align-items: center; gap: .8rem; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 1rem 0; cursor: pointer; }
+.uhead .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: none; }
+.unit.soon .dot { background: var(--line); } .unit.soon .uhead { color: var(--muted); }
+.unit.open .dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 25%, transparent); }
+.uhead .un { flex: 1; min-width: 0; font-weight: 700; } .unit.open .un { font-weight: 800; }
+.uhead .us { color: var(--muted); font-size: .88rem; } .unit.done .us { color: var(--gold-ink); }
+.ul { list-style: none; margin: -.3rem 0 .6rem; padding: 0 0 0 1.35rem; }
+.ul button { display: flex; gap: .7rem; width: 100%; background: none; border: 0; font: inherit; font-size: .98rem; color: var(--fg); text-align: left; padding: .5rem 0; cursor: pointer; }
+.ul .mk { width: 1rem; flex: none; color: var(--gold-ink); font-weight: 800; }
+.ul .nm { flex: 1; min-width: 0; } .ul .sm { color: var(--muted); font-size: .85rem; }
+.ul .cur { color: var(--gold-ink); font-weight: 800; } .ul .done { color: var(--muted); }
+.ul button:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.facts { display: flex; gap: 1.2rem; flex-wrap: wrap; color: var(--muted); font-size: .92rem; margin-bottom: 1rem; }
+details.why, details.parts-of { margin-top: .9rem; }
+details summary { cursor: pointer; color: var(--muted); font-size: .95rem; font-weight: 600; padding: .4rem 0; }
+/* содержимое уроков */
 .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .list li { border-bottom: 1px solid var(--line); }
 .list button { display: flex; gap: 1rem; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: .75rem 0; cursor: pointer; }
 .list .num { width: 1.6rem; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
-.list .name { flex: 1; min-width: 0; }
-.list .state { color: var(--accent); font-size: .9rem; }
-.facts { display: flex; gap: 1.5rem; flex-wrap: wrap; color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: .2rem 0 1rem; }
-.chip { font: 500 1.05rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px solid var(--line); color: var(--fg); padding: .45rem 0 .25rem; cursor: pointer; }
-.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.list .name { flex: 1; min-width: 0; } .list .state { color: var(--gold-ink); font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: .3rem 0 1rem; }
+.chip { font: 600 1.02rem "Manrope", system-ui, sans-serif; background: none; border: 0; box-shadow: inset 0 0 0 1.5px var(--line); border-radius: 12px; color: var(--fg); padding: .5rem .85rem; cursor: pointer; }
+.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold-ink); }
 .chip:disabled { opacity: .3; cursor: default; }
-.word { margin: 1.2rem 0 .4rem; text-align: center; } .word .big { font-size: 2.4rem; margin: 0; }
+.word { margin: 1.2rem 0 .4rem; text-align: center; } .word .big { font-size: 2.3rem; margin: 0; }
 .parts { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.4rem; margin: .8rem 0; text-align: center; }
-.parts b { display: block; font-size: 1.4rem; } .parts small { display: block; color: var(--muted); font-size: .8rem; }
-table { width: 100%; border-collapse: collapse; margin: .3rem 0 .9rem; }
-td { padding: .55rem .4rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.parts b { display: block; font-size: 1.35rem; } .parts small { display: block; color: var(--muted); font-size: .8rem; }
+table { width: 100%; border-collapse: collapse; margin: .4rem 0 1rem; font-size: .98rem; }
+td { padding: .55rem .5rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .row { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
 .row > div { min-width: 0; }
 .ex { display: block; margin-top: .35rem; font-size: .95rem; }
-.say { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.say { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: var(--soft); color: var(--gold-ink); cursor: pointer; display: grid; place-items: center; }
 .say svg { width: .95rem; height: .95rem; fill: currentColor; }
-.listen { display: flex; align-items: center; gap: .9rem; width: 100%; font: 600 1.1rem "Inter", system-ui, sans-serif; background: var(--soft); color: var(--fg); border: 0; border-radius: 6px; padding: 1.1rem 1.2rem; cursor: pointer; margin: .6rem 0 1.2rem; }
-.listen svg { width: 1.3rem; height: 1.3rem; fill: var(--accent); flex: none; }
-.hintbtn { background: none; border: 0; padding: .2rem 0; font: 600 .95rem "Inter", system-ui, sans-serif; color: var(--accent); cursor: pointer; margin: 1rem 0 0; }
-.hint { background: var(--soft); border-radius: 6px; padding: .7rem .9rem; margin-top: .5rem; font-size: .95rem; }
+.listen { display: flex; align-items: center; gap: .9rem; width: 100%; font: 700 1.05rem "Manrope", system-ui, sans-serif; background: var(--soft); color: var(--fg); border: 0; border-radius: 14px; padding: 1.05rem 1.2rem; cursor: pointer; margin: .4rem 0 1.2rem; }
+.listen svg { width: 1.2rem; height: 1.2rem; fill: var(--gold-ink); flex: none; }
+.hintbtn { display: block; width: 100%; background: none; border: 0; padding: .9rem 0 .2rem; font: 700 .95rem "Manrope", system-ui, sans-serif; color: var(--gold-ink); cursor: pointer; text-align: center; }
+.hint { background: var(--soft); border-radius: 12px; padding: .75rem .95rem; margin-top: .5rem; font-size: .95rem; }
 .talk { padding: .8rem 0; border-bottom: 1px solid var(--line); } .talk.me { padding-left: 1.6rem; }
 .talk button { background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; width: 100%; }
-.opts { display: grid; border-top: 1px solid var(--line); }
-.opt { font: inherit; text-align: left; background: none; color: var(--fg); border: 0; border-bottom: 1px solid var(--line); padding: .95rem 0; cursor: pointer; }
-.verdict { font-weight: 700; margin: 1rem 0 .4rem; }
+.opts { display: grid; gap: .55rem; }
+.opt { font: 600 1.05rem "Manrope", system-ui, sans-serif; text-align: left; background: none; color: var(--fg); border: 0; box-shadow: inset 0 0 0 1.5px var(--line); border-radius: 14px; padding: .95rem 1.05rem; cursor: pointer; }
+.opt:hover { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.verdict { font-weight: 800; margin: .6rem 0 .4rem; font-size: 1.1rem; }
 .ok { color: var(--ok); } .no { color: var(--bad); }
-.ans { border-top: 1px solid var(--line); }
-.ans .row b.v { font-size: 1.15rem; }
-.tag { display: block; font-size: .8rem; font-weight: 700; }
-.slot { min-height: 3.2rem; border-bottom: 1px solid var(--fg); padding: .3rem 0; display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-bottom: 1rem; }
+.ans .row b.v { font-size: 1.12rem; }
+.tag { display: block; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.slot { min-height: 3.4rem; border-bottom: 2px solid var(--gold); padding: .3rem 0; display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
 .video { margin: 0 0 2rem; }
-.frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #000; }
+.frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #000; border-radius: 14px; overflow: hidden; }
 .frame iframe, .frame button { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; }
 .frame button { cursor: pointer; background: #000; display: grid; place-items: center; }
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
-.frame span { position: relative; background: #fff; color: #111; font: 600 1rem "Inter", system-ui, sans-serif; padding: .6rem 1.1rem; border-radius: 4px; }
+.frame span { position: relative; background: var(--gold); color: #10201a; font: 800 1rem "Manrope", system-ui, sans-serif; padding: .6rem 1.1rem; border-radius: 10px; }
 .video a { color: var(--muted); font-size: .9rem; }
-.inp { display: block; width: 100%; font: 500 1.3rem "Inter", system-ui, sans-serif; padding: .75rem .85rem; border: 1px solid var(--fg); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.inp { display: block; width: 100%; font: 700 1.3rem "Manrope", system-ui, sans-serif; padding: .8rem .95rem; border: 0; box-shadow: inset 0 0 0 2px var(--line); border-radius: 14px; background: var(--bg); color: var(--fg); }
+.inp:focus { outline: none; box-shadow: inset 0 0 0 2px var(--gold); }
 .letters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 0; }
-.letters button { font: 600 1.15rem "Inter", system-ui, sans-serif; min-width: 2.7rem; height: 2.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--fg); cursor: pointer; }
+.letters button { font: 700 1.15rem "Manrope", system-ui, sans-serif; min-width: 2.7rem; height: 2.7rem; border: 0; border-radius: 10px; background: var(--soft); color: var(--fg); cursor: pointer; }
 .sent { display: flex; flex-wrap: wrap; gap: .5rem .7rem; margin: 1.2rem 0; }
-.sent button, .sent span { font: 600 1.4rem "Inter", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px dashed var(--line); padding: .2rem .1rem; color: var(--fg); cursor: pointer; }
+.sent button, .sent span { font: 700 1.4rem "Manrope", system-ui, sans-serif; background: none; border: 0; border-bottom: 2px dashed var(--line); padding: .2rem .1rem; color: var(--fg); cursor: pointer; }
 .sent .badw { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
-.sent .mine { color: var(--accent); border-color: var(--accent); }
-.lessons .ex-n { font-size: .8rem; }
-.score { font-size: 3rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin: 1rem 0 .3rem; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sent .mine { color: var(--gold-ink); border-color: var(--gold); }
+.score { font-size: 3.2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 1rem 0 .3rem; color: var(--gold-ink); }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
 <header><div class="inner" id="top"></div><div class="bar" id="bar" hidden><i></i></div></header>
 <main><div class="inner" id="screen"></div></main>
-<footer id="foot" hidden><div class="inner"><button class="btn soft" id="prev">Назад</button><button class="btn" id="next">Дальше</button></div></footer>
+<footer id="foot" hidden><div class="inner"><button class="icon" id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="next">Дальше</button></div></footer>
 
-<script src="lessons.js?v=21a5ea7d"></script>
+<script src="lessons.js?v=b6d6e6be"></script>
 <script>
 const TEST_URL = "../test/";
 const PLAY = `<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>`;
@@ -131,7 +147,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 const $ = id => document.getElementById(id);
 const screen = $("screen");
 
-let lang = get("lang", "tr"), view = "course", li = 0, pos = 0, answers = {}, orders = {}, role = false;
+let lang = get("lang", "tr"), view = "home", li = 0, pos = 0, answers = {}, orders = {}, role = false;
 const C = () => COURSE[lang];
 const LES = () => C().lessons[li];
 const key = (k) => `${k}-${lang}-${li}`;
@@ -265,7 +281,7 @@ function buildPath(d) {
       ...f.map((w, n) => ({ type: "write", item: w, label: `Правило ${i + 1}: впиши сама · ${n + 1} из ${f.length}` }))]);
   });
   section("Диалог", [{ type: "dialog" }]);
-  section("Видео", [{ type: "video" }]);
+  if (d.videos && d.videos.length) section("Видео", [{ type: "video" }]);
   section("Собери и скажи сама", [...d.builds.map((b, n) => ({ type: "build", b, label: `Собери фразу · ${n + 1} из ${d.builds.length}` })), ...d.speak.map((s, n) => ({ type: "speak", s, label: `Скажи вслух · ${n + 1} из ${d.speak.length}` }))]);
   section("Найди ошибку и переведи", [...d.errors.map((e, n) => ({ type: "err", e, hint: `Перевод: ${e.ru}`, label: `Найди ошибку · ${n + 1} из ${d.errors.length}` })), ...d.translate.map((t, n) => ({ type: "write", item: transOf(t), label: `Переведи · ${n + 1} из ${d.translate.length}` }))]);
   section("Проверка", d.test.map((t, n) => ({ type: "choose", item: t, test: true, label: `Проверка · вопрос ${n + 1} из ${d.test.length}` })));
@@ -276,54 +292,105 @@ let cache = {};
 const P = () => cache[lang + li] || (cache[lang + li] = LES().exam ? buildExam(LES()) : buildPath(LES()));
 
 /* ---------- каркас ---------- */
+const ICONS = {
+  sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>`,
+  close: `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+  book: `<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>`
+};
+let theme = get("theme", "dark");
+function setTheme(t) { theme = t; set("theme", t); document.documentElement.setAttribute("data-theme", t); }
+const themeBtn = () => `<button class="icon" id="theme" aria-label="${theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}" title="Тема">${theme === "dark" ? ICONS.sun : ICONS.moon}</button>`;
+let openUnit = null;
+
 function go(v) { view = v; render(); window.scrollTo(0, 0); }
-function openLesson(i) { li = i; answers = {}; orders = {}; go("intro"); }
-function jump(n) { view = "lesson"; pos = n; role = false; set(key("pos"), n); render(); window.scrollTo(0, 0); }
+function openLesson(i) { li = i; answers = {}; orders = {}; set("last-" + lang, i); go("intro"); }
+function markDay() {
+  const today = new Date().toDateString(), last = get("day", null);
+  if (last === today) return;
+  const y = new Date(Date.now() - 864e5).toDateString();
+  set("streak", last === y ? get("streak", 0) + 1 : 1); set("day", today);
+}
+function jump(n) { view = "lesson"; pos = n; role = false; set(key("pos"), n); set("last-" + lang, li); markDay(); render(); window.scrollTo(0, 0); }
+function current() {
+  const ls = C().lessons, last = get("last-" + lang, null);
+  if (last !== null && ls[last] && !ls[last].soon) return last;
+  let i = ls.findIndex((l, j) => !l.soon && !l.exam && !get(`done-${lang}-${j}`, false));
+  return i >= 0 ? i : ls.findIndex(l => !l.soon);
+}
 function render() {
   const top = $("top");
-  if (view === "course") {
-    top.innerHTML = `<div class="langs" role="group" aria-label="Язык">${Object.keys(COURSE).map(l => `<button class="tool" data-l="${l}" aria-pressed="${l === lang}">${COURSE[l].name}</button>`).join("")}</div>`;
-    top.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; set("lang", lang); go("course"); });
-  } else if (view === "intro") {
-    top.innerHTML = `<button class="tool" id="back">← Все уроки</button>`;
-    $("back").onclick = () => go("course");
-  } else {
-    top.innerHTML = `<button class="tool" id="back">← Все уроки</button><button class="tool" id="plan">${view === "plan" ? "Вернуться" : "План и шпаргалка"}</button>`;
-    $("back").onclick = () => go("course");
-    $("plan").onclick = () => go(view === "plan" ? "lesson" : "plan");
+  let left = "", mid = "<span></span>", extra = "";
+  if (view === "home") left = `<div class="langs" role="group" aria-label="Язык">${Object.keys(COURSE).map(l => `<button class="tool" data-l="${l}" aria-pressed="${l === lang}">${COURSE[l].name}</button>`).join("")}</div>`;
+  else if (view === "course") left = `<button class="tool" id="back">‹ Главная</button>`;
+  else if (view === "intro") left = `<button class="tool" id="back">‹ Все разделы</button>`;
+  else {
+    left = `<button class="icon" id="close" aria-label="Выйти к списку уроков">${ICONS.close}</button>`;
+    mid = view === "lesson" ? `<span class="step">шаг ${pos + 1} из ${P().path.length}</span>` : `<span class="step">Шпаргалка и план</span>`;
+    extra = `<button class="icon" id="plan" aria-label="${view === "plan" ? "Вернуться к уроку" : "Шпаргалка и план урока"}" title="Шпаргалка">${view === "plan" ? ICONS.close : ICONS.book}</button>`;
   }
+  top.innerHTML = `<div class="tl">${left}</div>${mid}<div class="tr">${extra}${themeBtn()}</div>`;
+  top.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; set("lang", lang); openUnit = null; go("home"); });
+  if ($("back")) $("back").onclick = () => go(view === "course" ? "home" : "course");
+  if ($("close")) $("close").onclick = () => go("course");
+  if ($("plan")) $("plan").onclick = () => go(view === "plan" ? "lesson" : "plan");
+  const wireTheme = () => { $("theme").onclick = () => { setTheme(theme === "dark" ? "light" : "dark"); $("theme").outerHTML = themeBtn(); wireTheme(); $("theme").focus(); }; };
+  wireTheme();
   $("bar").hidden = view !== "lesson"; $("foot").hidden = view !== "lesson";
-  ({ course, intro, plan, lesson: step })[view]();
+  ({ home, course, intro, plan, lesson: step })[view]();
+}
+function progressOf(i) {
+  const save = li; li = i; const p = P(); li = save;
+  const at = get(`pos-${lang}-${i}`, 0), done = get(`done-${lang}-${i}`, false);
+  return { p, at, done, pct: done ? 100 : Math.round(at / Math.max(1, p.path.length - 1) * 100) };
+}
+function home() {
+  const c = C(), i = current(), L = c.lessons[i], g = progressOf(i), streak = get("streak", 0);
+  const started = g.at > 0 && !g.done;
+  screen.innerHTML = `<p class="muted">${c.hello}${streak > 1 ? ` · ${streak} дн. подряд` : ""}</p>
+    <h1>${started ? "Продолжим<br>с того же места" : g.done ? "Урок пройден.<br>Идём дальше?" : "Начнём урок"}</h1>
+    <p class="small muted gap" style="margin-bottom:0">Раздел ${L.unit + 1} · ${L.exam ? "экзамен" : "урок " + lessonNo(i)}</p>
+    <p class="lt">${esc(L.title)}</p>
+    <div class="line"><i style="width:${g.pct}%"></i></div><p class="small muted">${g.pct}% ${L.exam ? "экзамена" : "урока"}</p>
+    <button class="btn gap" id="cont">${started ? "Продолжить" : g.done ? "Повторить" : "Начать"}</button>
+    <button class="link" id="all">Все разделы ›</button>
+    <a class="link" href="${TEST_URL}" style="padding-top:.3rem">Проверить свой уровень</a>`;
+  $("cont").onclick = () => { li = i; answers = {}; orders = {}; if (started) jump(g.at); else openLesson(i); };
+  $("all").onclick = () => go("course");
 }
 function course() {
-  const c = C(), les = c.lessons.filter(l => !l.exam), ready = les.filter(l => !l.soon).length;
-  screen.innerHTML = `<p class="muted">${c.hello}</p><h1>${c.name}</h1><p class="muted">${c.level} · ${les.length} уроков, готово ${ready}</p>
-    <ul class="lessons">${c.lessons.map((l, i) => {
-      const num = l.exam ? `<span class="ex-n">Экз.</span>` : lessonNo(i);
-      if (l.soon) return `<li><button disabled><span class="n">${num}</span><b>${esc(l.title)}</b><span class="go"></span><span class="st">Готовится</span></button></li>`;
-      const save = li, pl = (li = i, P()); li = save;
-      const at = get(`pos-${lang}-${i}`, 0), done = get(`done-${lang}-${i}`, false), best = get(`best-${lang}-${i}`, null);
-      const pct = done ? 100 : Math.round(at / (pl.path.length - 1) * 100);
-      const st = l.exam ? (best !== null ? `Лучший результат: ${best} из 100` : `${pl.tasks} заданий · 100 баллов`) + (at ? ` · начат ${pct}%` : "")
-        : done ? "Пройден" : at ? `Начат · ${pct}%` : `${pl.tasks} заданий`;
-      return `<li class="${done ? "fin" : at ? "cur" : ""}"><button data-les="${i}"><span class="n">${done ? "✓" : num}</span><b>${esc(l.title)}</b><span class="go">›</span><span class="st">${st}${at && !done ? `<span class="mini"><i style="width:${pct}%"></i></span>` : ""}</span></button></li>`;
-    }).join("")}</ul>
-    <a class="btn soft gap" href="${TEST_URL}">Проверить свой уровень</a>`;
+  const c = C(), cur = current();
+  if (openUnit === null) openUnit = c.lessons[cur].unit;
+  const les = c.lessons.filter(l => !l.exam), ready = les.filter(l => !l.soon).length;
+  screen.innerHTML = `<h1>${c.level}</h1><p class="muted">${c.name} · ${c.units.length} разделов · ${les.length} уроков, готово ${ready}</p>
+    <div class="units">${c.units.map((name, u) => {
+      const idx = c.lessons.map((l, i) => [l, i]).filter(([l]) => l.unit === u), plain = idx.filter(([l]) => !l.exam);
+      const readyN = plain.filter(([l]) => !l.soon).length, doneN = plain.filter(([, i]) => get(`done-${lang}-${i}`, false)).length;
+      const st = readyN === 0 ? "soon" : doneN === plain.length ? "done" : "";
+      const rows = idx.map(([l, i]) => {
+        const done = get(`done-${lang}-${i}`, false), best = get(`best-${lang}-${i}`, null);
+        const cls = l.soon ? "" : done ? "done" : i === cur ? "cur" : "";
+        const side = l.soon ? "скоро" : l.exam && best !== null ? `${best} / 100` : "";
+        return `<li><button class="${cls}" data-les="${i}" ${l.soon ? "disabled" : ""}><span class="mk">${done ? "✓" : i === cur ? "→" : ""}</span><span class="nm">${l.exam ? esc(l.title) : lessonNo(i) + ". " + esc(l.title)}</span><span class="sm">${side}</span></button></li>`;
+      }).join("");
+      return `<div class="unit ${st} ${u === openUnit ? "open" : ""}"><button class="uhead" data-u="${u}" aria-expanded="${u === openUnit}"><span class="dot"></span><span class="un">${u + 1}. ${esc(name)}</span><span class="us">${st === "soon" ? "скоро" : st === "done" ? "✓" : `${doneN} / ${plain.length}`}</span></button>${u === openUnit ? `<ul class="ul">${rows}</ul>` : ""}</div>`;
+    }).join("")}</div>`;
+  screen.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { openUnit = openUnit === +b.dataset.u ? -1 : +b.dataset.u; course(); });
   screen.querySelectorAll("[data-les]").forEach(b => b.onclick = () => openLesson(+b.dataset.les));
 }
 function intro() {
   const d = LES(), p = P(), at = get(key("pos"), 0), done = get(key("done"), false);
   const head = d.exam
-    ? `<p class="over">Экзамен</p><h1>${esc(d.title)}</h1><div class="facts"><span>${p.tasks} заданий</span><span>100 баллов</span><span>без подсказок</span></div>
-       <p>Задания из пройденных уроков: на слух, выбрать ответ, вписать самой, найти ошибку и перевести с русского. Каждое задание — 5 баллов.</p>
+    ? `<p class="over">Раздел ${d.unit + 1} · экзамен</p><h1>${esc(d.title)}</h1><div class="facts"><span>${p.tasks} заданий</span><span>100 баллов</span><span>без подсказок</span></div>
+       <p>Задания из уроков раздела: на слух, выбрать, вписать самой, найти ошибку и перевести с русского.</p>
        ${get(key("best"), null) !== null ? `<p class="muted">Лучший результат: ${get(key("best"), 0)} из 100</p>` : ""}`
-    : `<p class="over">Урок ${lessonNo(li)} из ${C().lessons.filter(l => !l.exam).length}</p><h1>${esc(d.title)}</h1>
-       <div class="facts"><span>${p.tasks} заданий</span><span>${d.words.length} слов</span><span>около ${Math.round(p.path.length * 1.2 / 5) * 5} минут</span></div>
-       <p>После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}`;
+    : `<p class="over">Раздел ${d.unit + 1} · урок ${lessonNo(li)}</p><h1>${esc(d.title)}</h1>
+       <div class="facts"><span>${p.tasks} заданий</span><span>${d.words.length} слов</span><span>~${Math.round(p.path.length * 1.2 / 5) * 5} мин</span></div>
+       <p class="muted" style="margin-bottom:.3rem">После урока ты сможешь:</p>${d.learn.map(x => `<div class="row"><div>${esc(x)}</div></div>`).join("")}`;
   screen.innerHTML = `${head}
-    <button class="btn gap" id="start">${done ? "Пройти ещё раз" : at ? "Продолжить с места, где остановилась" : "Начать урок"}</button>
-    ${at && !done ? `<button class="btn soft" id="restart">Начать сначала</button>` : ""}
-    <h3>Из чего состоит урок</h3><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span></button></li>`).join("")}</ul>`;
+    <button class="btn gap" id="start">${done ? "Пройти ещё раз" : at ? "Продолжить" : d.exam ? "Начать экзамен" : "Начать урок"}</button>
+    ${at && !done ? `<button class="link" id="restart">Начать сначала</button>` : ""}
+    <details class="parts-of"><summary>Из чего состоит</summary><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span></button></li>`).join("")}</ul></details>`;
   $("start").onclick = () => { if (done) { set(key("done"), false); jump(0); } else jump(Math.min(at, p.path.length - 1)); };
   if ($("restart")) $("restart").onclick = () => jump(0);
   screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
@@ -331,7 +398,7 @@ function intro() {
 function plan() {
   const d = LES(), p = P(), cur = p.path[pos].sec;
   screen.innerHTML = `<h2>${d.exam ? "" : `Урок ${lessonNo(li)}. `}${esc(d.title)}</h2><ul class="list">${p.sections.map((s, i) => `<li><button data-at="${s.at}"><span class="num">${i + 1}</span><span class="name">${esc(s.name)}</span><span class="state">${i === cur ? "ты здесь" : ""}</span></button></li>`).join("")}</ul>
-    ${d.exam ? d.from.map(i => `<h3>Шпаргалка урока ${lessonNo(i)}</h3>${C().lessons[i].cheat}`).join("") : `<h3>Шпаргалка</h3>${d.cheat}<h3>Все слова урока</h3>${wordRows(d.words)}`}`;
+    ${d.exam ? d.from.map(i => `<h3>Шпаргалка: ${esc(C().lessons[i].title)}</h3>${C().lessons[i].cheat}`).join("") : `<h3>Шпаргалка</h3>${d.cheat}<h3>Все слова урока</h3>${wordRows(d.words)}`}`;
   screen.querySelectorAll("[data-at]").forEach(b => b.onclick = () => jump(+b.dataset.at));
   wireSay(screen);
 }
@@ -345,7 +412,7 @@ function step() {
   const need = text => { next.disabled = true; next.textContent = text; };
 
   if (s.type === "goal" && d.exam) {
-    screen.innerHTML = `${over}<h2>${esc(d.title)}</h2><p>${p.tasks} заданий по 5 баллов. Подсказок нет, но после каждого ответа видно, верно или нет.</p><p class="muted">Не торопись: время не ограничено. Прогресс сохраняется, можно выйти и вернуться.</p>`;
+    screen.innerHTML = `${over}<h2>${esc(d.title)}</h2><p>${p.tasks} заданий, всего 100 баллов. Подсказок нет, но после каждого ответа видно, верно или нет.</p><p class="muted">Не торопись: время не ограничено. Прогресс сохраняется, можно выйти и вернуться.</p>`;
     next.textContent = "Начать экзамен";
   } else if (s.type === "end" && d.exam) {
     const tasks = p.path.filter(x => ["choose", "write", "err"].includes(x.type));
@@ -449,9 +516,11 @@ function choose(s, over, need) {
     if (item.listen) setTimeout(() => speak(item.listen), 250);
   } else {
     const ok = chosen === right;
-    screen.innerHTML = `${over}${head}${item.listen ? `<p><b>${esc(item.listen)}</b></p>` : ""}<p class="verdict ${ok ? "ok" : "no"}" role="status">${ok ? "Верно!" : "Не совсем. Правильный ответ: " + esc(right)}</p><p class="muted small">Вот где используется каждый вариант:</p>
-      <div class="ans">${order.map(o => { const good = o[0] === right, mine = o[0] === chosen; return `<div class="row"><div><span class="tag ${good ? "ok" : "no"}">${good ? "✓ подходит здесь" : "✗ здесь не подходит"}${mine ? " · твой ответ" : ""}</span><b class="v">${esc(o[0])}</b><br>${esc(o[1])}${example(o[2], o[3])}</div>${sayBtn(o[2])}</div>`; }).join("")}</div>
-      <button class="btn soft gap" id="redo">Ответить ещё раз</button>`;
+    screen.innerHTML = `${over}${head}${item.listen ? `<p><b>${esc(item.listen)}</b></p>` : ""}<p class="verdict ${ok ? "ok" : "no"}" role="status">${ok ? "Верно!" : "Не совсем"}</p>${(() => { const g = item.o[0], mine = item.o.find(o => o[0] === chosen), rest = order.filter(o => o[0] !== right && o[0] !== chosen);
+        const rowOf = (o, tag, cls) => `<div class="row"><div>${tag ? `<span class="tag ${cls}">${tag}</span>` : ""}<b class="v">${esc(o[0])}</b><br>${esc(o[1])}${example(o[2], o[3])}</div>${sayBtn(o[2])}</div>`;
+        return `<div class="ans">${rowOf(g, "Правильно", "ok")}${ok ? "" : rowOf(mine, "Твой ответ", "no")}</div>
+          ${rest.length ? `<details class="why"><summary>${rest.length > 1 ? "Почему не другие" : "А третий вариант?"}</summary>${rest.map(o => rowOf(o)).join("")}</details>` : ""}`; })()}
+      <button class="link" id="redo">Ответить ещё раз</button>`;
     $("redo").onclick = () => { delete answers[pos]; delete orders[pos]; step(); window.scrollTo(0, 0); };
   }
 }
